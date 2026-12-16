@@ -2434,7 +2434,7 @@ function dataBR(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
     var dc = $('#s-fav .recdica'); if (dc) dc.hidden = !!FM.receb;
   }
   // PIX: banco é opcional e CPF/CNPJ é obrigatório (para não haver engano); depósito: banco obrigatório
-  function reqCampo(c) { return c[0] === 'banco' ? FM.receb === 'dep' : c[0] === 'fav_doc' ? FM.receb === 'pix' : !!c[2]; }
+  function reqCampo(c) { return c[0] === 'banco' ? FM.receb === 'dep' : c[0] === 'fav_doc' ? false : !!c[2]; }   // CPF/CNPJ do favorecido: opcional (a chave PIX pode ser outra coisa)
   function emReceb(m) { return !m || (' ' + m + ' ').indexOf(' ' + FM.receb + ' ') >= 0; }
   function campoHtml(c) {
     var k = c[0], v = FM[k] == null ? '' : FM[k], tipo = c[4] || '', rq = reqCampo(c);

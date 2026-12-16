@@ -1088,6 +1088,13 @@ html[data-tema=ws] .ent-pts span{color:var(--mut)}
 .ent-b .login .btn{height:58px;font-size:17px;margin-top:16px}
 .ent-b .login .foot{font-size:14px;margin-top:22px}
 }
+
+/* olhinho para ver a senha enquanto digita */
+.pwolho{position:absolute;right:6px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:none;border:0;border-radius:8px;cursor:pointer;color:var(--mut,#6b7280);padding:0}
+.pwolho:hover{color:var(--tx,#111);background:rgba(127,127,127,.12)}
+.pwolho:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+.pwolho svg{width:22px;height:22px;pointer-events:none}
+input.pwtem{padding-right:48px!important}
 </style><script>/* Quando o arquivo abre numa área protegida (prévia de app, visualizador de arquivos),
    o navegador bloqueia o armazenamento e os downloads. Aqui o sistema continua
    funcionando: guarda na memória e mostra o documento na tela para salvar. */
@@ -3286,4 +3293,32 @@ function telaLixeira(el) {
   window.__sp = { S: S, zip: zip, cpfOk: cpfOk, cnpjOk: cnpjOk, tipoChave: tipoChave, mascValor: mascValor };
   iniciar();
 })();
-</script></body></html>
+</script><script>/* olhinho: mostra/esconde a senha em todo campo de senha */
+(function(){
+var ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+var OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.4 10.4 0 0 1 12 19c-6.4 0-10-7-10-7a18 18 0 0 1 4.1-5M9.9 5.2A9.7 9.7 0 0 1 12 5c6.4 0 10 7 10 7a18 18 0 0 1-2.2 3.2M1 1l22 22"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+function por(inp){
+  if(inp.dataset.pwOlho)return; inp.dataset.pwOlho='1';
+  var pai=inp.parentNode; if(!pai)return;
+  if(getComputedStyle(pai).position==='static')pai.style.position='relative';
+  inp.classList.add('pwtem');
+  var b=document.createElement('button');b.type='button';b.className='pwolho';
+  b.setAttribute('aria-label','Mostrar senha');b.title='Mostrar senha';b.innerHTML=ON;
+  function pos(){b.style.top=(inp.offsetTop+(inp.offsetHeight-40)/2)+'px'}
+  b.addEventListener('mousedown',function(e){e.preventDefault()});
+  b.addEventListener('click',function(){
+    var ver=inp.type==='password';
+    inp.type=ver?'text':'password';
+    b.innerHTML=ver?OFF:ON;
+    var t=ver?'Esconder senha':'Mostrar senha';b.setAttribute('aria-label',t);b.title=t;
+    inp.focus();
+  });
+  inp.insertAdjacentElement('afterend',b);pos();
+  window.addEventListener('resize',pos);setTimeout(pos,60);setTimeout(pos,400);
+}
+function varre(){document.querySelectorAll('input[type=password]:not([data-pw-olho])').forEach(por)}
+new MutationObserver(varre).observe(document.documentElement,{childList:true,subtree:true});
+varre();
+})();
+</script>
+</body></html>

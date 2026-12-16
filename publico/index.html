@@ -2581,7 +2581,7 @@ function dataBR(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
     function itens() {
       var t = semAcento(inp.value).trim(), dg = dig(inp.value), base = tipo === 'sol' ? S.sols : S.favs;
       return base.filter(function (x) {
-        if (!x.ativo) return false; if (!t) return true;
+        if (x.ativo === false) return false; if (!t) return true;
         var hay = semAcento([x.nome, x.setor, x.c_custo, x.banco, x.chave_pix].join(' '));
         return t.split(/\s+/).every(function (p) { return hay.indexOf(p) >= 0; }) || (dg.length >= 3 && String(x.cpf || x.doc || '').indexOf(dg) >= 0);
       }).slice(0, 30);
@@ -2724,7 +2724,7 @@ function dataBR(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
       else jobs.push(q(exS ? sb.from('solicitantes').update(so).eq('id', exS.id).select().single() : sb.from('solicitantes').insert(so).select().single()).then(function (r) { FM.solicitante_id = r.id; }));
     }
     if (FM.salvarFav) {
-      var fa = { nome: FM.fav_nome.trim(), doc: dig(FM.fav_doc) || null };
+      var fa = { nome: FM.fav_nome.trim(), doc: dig(FM.fav_doc) || null, ativo: true };
       ['banco', 'agencia', 'conta', 'digito', 'tipo_conta', 'chave_pix', 'tipo_chave'].forEach(function (k) { fa[k] = FM[k] || null; });
       var exF = FM.favorecido_id || (S.favs.filter(function (x) { return (fa.doc && x.doc === fa.doc) || semAcento(x.nome) === semAcento(fa.nome); })[0] || {}).id;
       jobs.push(q(exF ? sb.from('favorecidos').update(fa).eq('id', exF).select().single() : sb.from('favorecidos').insert(fa).select().single()).then(function (r) { FM.favorecido_id = r.id; }));
@@ -2898,9 +2898,9 @@ function dataBR(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
     pg.innerHTML = '<div class="card"><div class="filtros"><div class="busca">' + ic('search') + '<input class="inp" id="cB" placeholder="Pesquisar ' + c.um + '" aria-label="Pesquisar"></div><label class="chk"><input type="checkbox" id="cI"> Mostrar desativados</label></div><div class="tw" id="cL"></div></div>';
     function lista() {
       var base = t === 'sol' ? S.sols : S.favs, b = semAcento(busca), dg = dig(busca);
-      var l = base.filter(function (x) { return (inat || x.ativo) && (!b || semAcento(c.cols.map(function (k) { return x[k[0]]; }).join(' ')).indexOf(b) >= 0 || (dg.length > 2 && String(x.cpf || x.doc || '').indexOf(dg) >= 0)); });
+      var l = base.filter(function (x) { return (inat || x.ativo !== false) && (!b || semAcento(c.cols.map(function (k) { return x[k[0]]; }).join(' ')).indexOf(b) >= 0 || (dg.length > 2 && String(x.cpf || x.doc || '').indexOf(dg) >= 0)); });
       $('#cL').innerHTML = l.length ? '<table class="tbl"><thead><tr>' + c.cols.map(function (k) { return '<th>' + esc(k[1]) + '</th>'; }).join('') + '<th></th></tr></thead><tbody>' +
-        l.map(function (x) { return '<tr class="cl" data-id="' + esc(x.id) + '"' + (x.ativo ? '' : ' style="opacity:.55"') + '>' + c.cols.map(function (k, i) { var v = x[k[0]]; if (k[0] === 'cpf' || k[0] === 'doc') v = F.doc(v); return '<td' + (i ? ' class="mut"' : '') + '>' + (i ? '' : '<b>') + esc(v || '—') + (i ? '' : '</b>') + (!i && !x.ativo ? ' <span class="tag s-cancelada">Desativado</span>' : '') + '</td>'; }).join('') + '<td class="r">' + ic('chev') + '</td></tr>'; }).join('') + '</tbody></table>'
+        l.map(function (x) { return '<tr class="cl" data-id="' + esc(x.id) + '"' + (x.ativo !== false ? '' : ' style="opacity:.55"') + '>' + c.cols.map(function (k, i) { var v = x[k[0]]; if (k[0] === 'cpf' || k[0] === 'doc') v = F.doc(v); return '<td' + (i ? ' class="mut"' : '') + '>' + (i ? '' : '<b>') + esc(v || '—') + (i ? '' : '</b>') + (!i && x.ativo === false ? ' <span class="tag s-cancelada">Desativado</span>' : '') + '</td>'; }).join('') + '<td class="r">' + ic('chev') + '</td></tr>'; }).join('') + '</tbody></table>'
         : '<div class="vazio">' + ic(c.ic) + '<div>' + (base.length ? 'Nada encontrado.' : 'Nenhum ' + c.um + ' cadastrado ainda.') + '</div></div>';
     }
     $('#cB').addEventListener('input', function () { busca = this.value; lista(); });
@@ -2925,7 +2925,7 @@ function dataBR(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
         if (nome.length < 2 || vistos[k] || (doc && vistos['#' + doc])) return;
         vistos[k] = 1; if (doc) vistos['#' + doc] = 1;
         if (S.favs.some(function (x) { return (doc && x.doc === doc) || semAcento(x.nome) === k; })) return;
-        var fa = { nome: nome, doc: doc };
+        var fa = { nome: nome, doc: doc, ativo: true };
         ['banco', 'agencia', 'conta', 'digito', 'tipo_conta', 'chave_pix', 'tipo_chave'].forEach(function (c) { fa[c] = d[c] || null; });
         novos.push(fa);
       });
@@ -2983,7 +2983,7 @@ function dataBR(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
     var m = modal('<div class="hd"><h2>' + (id ? 'Editar ' : 'Novo ') + c.um + '</h2><button class="ib" data-x aria-label="Fechar">' + ic('x') + '</button></div>' +
       '<form class="bd" id="cF" novalidate>' + datalists() + '<div class="fg">' + c.f.map(function (k) { return campoHtml(k).replace(/data-f="/, 'data-f="c_'); }).join('') + '</div></form>' +
       '<div class="ft">' + (id && ehAdmin() ? '<button class="btn ghost bad" id="cEx">' + ic('trash') + 'Excluir</button>' : '') +
-      (id ? '<button class="btn ghost" id="cAt" style="margin-right:auto">' + (x.ativo ? 'Desativar' : 'Reativar') + '</button>' : '') +
+      (id ? '<button class="btn ghost" id="cAt" style="margin-right:auto">' + (x.ativo !== false ? 'Desativar' : 'Reativar') + '</button>' : '') +
       '<button class="btn" data-x>Cancelar</button><button class="btn pri" id="cS">' + ic('check') + 'Salvar</button></div>');
     var fm = $('#cF', m);
     fm.addEventListener('input', function (e) {
@@ -2997,7 +2997,7 @@ function dataBR(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
       if (t === 'sol') ok = erro('cpf', FM.cpf && !cpfOk(FM.cpf) ? 'CPF inválido.' : '') && ok;
       else ok = erro('doc', FM.doc && !docOk(FM.doc) ? 'CPF/CNPJ inválido.' : '') && ok;
       if (!ok) return;
-      var reg = {}; c.f.forEach(function (k) { reg[k[0]] = String(FM[k[0]] || '').trim() || null; });
+      var reg = {}; c.f.forEach(function (k) { reg[k[0]] = String(FM[k[0]] || '').trim() || null; }); if (!id) reg.ativo = true;
       var b = this; carregando(b, true);
       var sb = cliente();
       q(id ? sb.from(c.tab).update(reg).eq('id', id) : sb.from(c.tab).insert(reg)).then(carregarBase).then(function () {
@@ -3011,7 +3011,7 @@ function dataBR(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
       });
     });
     if ($('#cAt', m)) $('#cAt', m).addEventListener('click', function () {
-      q(cliente().from(c.tab).update({ ativo: !x.ativo }).eq('id', id)).then(carregarBase).then(function () { m.fechar(); toast(x.ativo ? 'Desativado. Não aparece mais nas buscas.' : 'Reativado.'); depois(); }).catch(function (e) { toast(erroMsg(e), true); });
+      q(cliente().from(c.tab).update({ ativo: x.ativo === false }).eq('id', id)).then(carregarBase).then(function () { m.fechar(); toast(x.ativo !== false ? 'Desativado. Não aparece mais nas buscas.' : 'Reativado.'); depois(); }).catch(function (e) { toast(erroMsg(e), true); });
     });
     var fechar0 = m.fechar; m.fechar = function () { FM = antes; fechar0(); };
   }
@@ -3248,7 +3248,7 @@ function telaLixeira(el) {
         linhas.forEach(function (L) {
           var d = L.dados, ns = d.sol_nome.trim().replace(/\s+/g, ' ');
           ms[semAcento(ns)] = { nome: ns, cpf: dig(d.sol_cpf) || null, setor: d.sol_setor || null, c_custo: d.sol_ccusto || null, ativo: true };
-          var nf = d.fav_nome.trim(), fa = { nome: nf, doc: dig(d.fav_doc) || null };
+          var nf = d.fav_nome.trim(), fa = { nome: nf, doc: dig(d.fav_doc) || null, ativo: true };
           ['banco', 'agencia', 'conta', 'digito', 'tipo_conta', 'chave_pix', 'tipo_chave'].forEach(function (k) { fa[k] = d[k] || null; });
           mf[semAcento(nf)] = fa;
         });

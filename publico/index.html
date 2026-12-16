@@ -2454,7 +2454,7 @@ function dataBR(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
       else if (tipo === 'chave') inp = '<input' + at + ' maxlength="140" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="' + esc(PH_CHAVE[FM.tipo_chave] || 'Escolha o tipo e digite a chave') + '" value="' + esc(mascChave(v, FM.tipo_chave)) + '">';
       else if (tipo.indexOf('op:') === 0) {
         var oc = tipo.slice(3);
-        inp = '<input' + at + ' list="dl_' + oc + '" autocomplete="off" maxlength="80" placeholder="Selecione" value="' + esc(v) + '">';
+        inp = '<div class="nmw"><input' + at + ' data-op="' + oc + '" autocomplete="off" maxlength="80" placeholder="Selecione" value="' + esc(v) + '"><button type="button" class="lstbtn opbtn" data-opbtn="' + oc + '" aria-label="Abrir lista de opções" tabindex="-1">' + ic('chev') + '</button><div class="lista hide oplista" role="listbox"></div></div>';
       } else inp = '<input' + at + ' maxlength="' + (k === 'chave_pix' ? 140 : 120) + '" value="' + esc(v) + '">';
     }
     var cls = c[3] === 'c1' ? 'c2' : c[3];
@@ -3318,6 +3318,35 @@ function por(inp){
 function varre(){document.querySelectorAll('input[type=password]:not([data-pw-olho])').forEach(por)}
 new MutationObserver(varre).observe(document.documentElement,{childList:true,subtree:true});
 varre();
+})();
+</script>
+<script>/* listas predefinidas: botão à direita abre as opções; digitar filtra */
+(function(){
+function sa(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function ops(oc){var S=window.__sp&&window.__sp.S;return(S&&S.op&&S.op[oc]||[]).map(function(o){return o.valor})}
+function fecha(){document.querySelectorAll('.oplista:not(.hide)').forEach(function(l){l.classList.add('hide')})}
+function abre(inp,filtra){
+  var w=inp.closest('.nmw'),l=w&&w.querySelector('.oplista');if(!l)return;
+  var q=filtra?sa(inp.value):'',it=ops(inp.dataset.op).filter(function(v){return!q||sa(v).indexOf(q)>=0});
+  document.querySelectorAll('.oplista:not(.hide)').forEach(function(x){if(x!==l)x.classList.add('hide')});
+  l.innerHTML=it.length?it.map(function(v){return'<button type="button" role="option" data-v="'+esc(v)+'"'+(v===inp.value?' class="on"':'')+'><span><b>'+esc(v)+'</b></span></button>'}).join(''):'<div class="vazio" style="padding:14px">Nada na lista. Pode digitar o que precisar.</div>';
+  l.classList.remove('hide');
+}
+document.addEventListener('mousedown',function(e){if(e.target.closest('.lstbtn.opbtn,.oplista'))e.preventDefault()});
+document.addEventListener('click',function(e){
+  var b=e.target.closest('.lstbtn.opbtn');
+  if(b){var w=b.closest('.nmw'),inp=w.querySelector('input'),l=w.querySelector('.oplista');
+    if(!l.classList.contains('hide')){l.classList.add('hide');return}
+    abre(inp,false);return}
+  var o=e.target.closest('.oplista button[data-v]');
+  if(o){var w2=o.closest('.nmw'),i2=w2.querySelector('input');i2.value=o.dataset.v;
+    i2.dispatchEvent(new Event('input',{bubbles:true}));i2.dispatchEvent(new Event('change',{bubbles:true}));
+    w2.querySelector('.oplista').classList.add('hide');return}
+  if(!e.target.closest('.nmw'))fecha();
+});
+document.addEventListener('input',function(e){var t=e.target;if(t.matches&&t.matches('input[data-op]')){if(t.value)abre(t,true);else fecha()}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')fecha()});
 })();
 </script>
 </body></html>

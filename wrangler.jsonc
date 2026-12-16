@@ -1,0 +1,6 @@
+{
+  // Site estático: o Cloudflare publica a pasta "publico" a cada envio para o GitHub.
+  "name": "pagamentos-hidrogas-2tconstrucoes",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./publico" }
+}

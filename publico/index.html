@@ -2916,7 +2916,7 @@ function dataBR(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
   // ---- traz para o cadastro os favorecidos que já aparecem nas solicitações (histórico) ----
   function favoritosDoHistorico(btn, depois) {
     var sb = cliente(), todas = [];
-    function pg(i) { return q(sb.from('drps').select('fav_nome,fav_doc,banco,agencia,conta,digito,tipo_conta,chave_pix,tipo_chave,criado_em').order('criado_em', { ascending: false }).range(i, i + 999)).then(function (r) { todas = todas.concat(r); return r.length === 1000 ? pg(i + 1000) : todas; }); }
+    function pg(i) { return q(sb.from('drps').select('*').order('criado_em', { ascending: false }).range(i, i + 999)).then(function (r) { todas = todas.concat(r); return r.length === 1000 ? pg(i + 1000) : todas; }); }
     carregando(btn, true);
     carregarBase().then(function () { return pg(0); }).then(function (l) {
       var vistos = {}, novos = [];

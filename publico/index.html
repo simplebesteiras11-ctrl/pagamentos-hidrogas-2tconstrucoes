@@ -3200,7 +3200,22 @@ function telaLixeira(el) {
         prontos.sort(function (a, b) { return a.ord < b.ord ? -1 : 1; });
         return { prontos: prontos, erros: erros };
       }
-      var novosS = 0, novosF = 0;
+      var novosS = 0, novosF = 0, jaTinha = 0;
+      // "somar, não duplicar": o que já está no sistema (mesmo conteúdo, ou já importado antes) é ignorado
+      function semDuplicadas() {
+        return tudo('drps').catch(function () { return []; }).then(function (ex) {
+          var ks = {}, cods = {}, ant = linhas.length;
+          function kk(e, a, b, v, d, t) { return [e, semAcento(a || ''), semAcento(b || ''), Number(v || 0).toFixed(2), d || '', semAcento(t || '')].join('|'); }
+          function marca(o) { var m = /planilha antiga \(([^)]+)\)/.exec(o || ''); return m ? m[1] : null; }
+          ex.forEach(function (x) { ks[kk(x.empresa, x.sol_nome, x.fav_nome, x.valor, x.data_sol, x.solicitacao)] = 1; var c = marca(x.obs); if (c) cods[c] = 1; });
+          linhas = linhas.filter(function (L) {
+            var d = L.dados, c = marca(d.obs), k = kk(L.empresa, d.sol_nome, d.fav_nome, d.valor, d.data_sol, d.solicitacao);
+            if ((c && cods[c]) || ks[k]) return false;
+            ks[k] = 1; if (c) cods[c] = 1; return true;
+          });
+          jaTinha = ant - linhas.length;
+        });
+      }
       function cadastrar() {   // coloca no cadastro quem ainda não está lá, para aparecer na lista ao criar uma solicitação
         var sb = cliente(), ms = {}, mf = {};
         linhas.forEach(function (L) {
@@ -3225,7 +3240,7 @@ function telaLixeira(el) {
           var m = montar(rows, $('#impE').value);
           var h = '<p><b>' + m.prontos.length + '</b> solicitação(ões) pronta(s) para importar' + (m.erros.length ? ' e <b>' + m.erros.length + '</b> com problema (não entram)' : '') + '.</p>';
           if (m.erros.length) h += '<ul class="mut sm2" style="margin:6px 0 10px 18px">' + m.erros.slice(0, 8).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + (m.erros.length > 8 ? '<li>… e mais ' + (m.erros.length - 8) + '.</li>' : '') + '</ul>';
-          if (m.prontos.length) h += '<p class="mut sm2" style="margin-top:0">Cada uma entra com um número novo do sistema. O código antigo fica anotado nas observações.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri" id="impGo" type="button">Importar ' + m.prontos.length + ' solicitação(ões)</button><button class="btn" id="impCad" type="button">Só cadastrar solicitantes e favorecidos</button></div>';
+          if (m.prontos.length) h += '<p class="mut sm2" style="margin-top:0">Cada uma entra com um número novo do sistema. O código antigo fica anotado nas observações. O que já existe no sistema não é duplicado: é ignorado.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri" id="impGo" type="button">Importar ' + m.prontos.length + ' solicitação(ões)</button><button class="btn" id="impCad" type="button">Só cadastrar solicitantes e favorecidos</button></div>';
           R.innerHTML = h; linhas = m.prontos;
           var cad = $('#impCad');
           if (cad) cad.addEventListener('click', function () {
@@ -3236,10 +3251,10 @@ function telaLixeira(el) {
           go.addEventListener('click', function () {
             var b = this, sb = cliente(), i = 0, okc = 0, bad = [];
             carregando(b, true);
-            cadastrar().catch(function (e) { bad.push('cadastro: ' + erroMsg(e)); }).then(function () { (function prox() {
+            semDuplicadas().then(function () { return cadastrar(); }).catch(function (e) { bad.push('cadastro: ' + erroMsg(e)); }).then(function () { (function prox() {
               if (i >= linhas.length) {
                 carregando(b, false);
-                R.innerHTML = '<p><b>' + okc + '</b> solicitação(ões) importada(s); <b>' + novosS + '</b> solicitante(s) e <b>' + novosF + '</b> favorecido(s) novos no cadastro' + (bad.length ? ', <b>' + bad.length + '</b> não entraram: ' + esc(bad.slice(0, 3).join(' · ')) : '') + '.</p>';
+                R.innerHTML = '<p><b>' + okc + '</b> solicitação(ões) importada(s)' + (jaTinha ? ' (<b>' + jaTinha + '</b> já existiam e foram ignoradas)' : '') + '; <b>' + novosS + '</b> solicitante(s) e <b>' + novosF + '</b> favorecido(s) novos no cadastro' + (bad.length ? ', <b>' + bad.length + '</b> não entraram: ' + esc(bad.slice(0, 3).join(' · ')) : '') + '.</p>';
                 toast('Importação concluída: ' + okc + ' solicitações.', bad.length > 0); return;
               }
               var L = linhas[i++];

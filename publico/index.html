@@ -2338,7 +2338,7 @@ function dataBR(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
 
   // ================= nova / editar / duplicar =================
   var CAMPOS = {
-    sol: [['sol_nome', 'Nome completo', 1, 'c8', 'nomesol'], ['sol_cpf', 'CPF', 0, 'c4', 'cpf'], ['sol_setor', 'Setor', 0, 'c3', 'op:setor'], ['sol_ccusto', 'Centro de custo', 0, 'c3', 'op:c_custo'], ['data_sol', 'Data da solicitação', 1, 'c6', 'hoje'], ['validade', 'Validade do documento (mês/ano)', 1, 'c6', 'mes']],
+    sol: [['sol_nome', 'Nome completo', 1, 'c8', 'nomesol'], ['sol_cpf', 'CPF', 0, 'c4', 'cpf'], ['sol_setor', 'Setor', 0, 'c3', 'op:setor'], ['sol_ccusto', 'Centro de custo', 0, 'c3', 'op:c_custo'], ['data_sol', 'Data da solicitação', 1, 'c6', 'hoje']],
     fav: [['fav_nome', 'Nome completo', 1, 'c12'], ['tipo_chave', 'Tipo da chave', 1, 'c4', 'sel:CPF,CNPJ,Telefone,E-mail,Aleatória', 'pix'], ['chave_pix', 'Chave PIX', 1, 'c8', 'chave', 'pix'],
       ['banco', 'Banco', 0, 'c6', 'op:banco', 'pix dep'], ['fav_doc', 'CPF/CNPJ do favorecido', 0, 'c6', 'doc', 'pix dep'],
       ['agencia', 'Agência', 1, 'c3', 'num', 'dep'], ['conta', 'Conta', 1, 'c3', 'num', 'dep'], ['digito', 'Dígito', 0, 'c1', 'dig', 'dep'], ['tipo_conta', 'Tipo de conta', 0, 'c4', 'op:tipo_conta', 'dep']],

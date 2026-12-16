@@ -1494,11 +1494,11 @@ function dataBR(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
     }
 
     var topo = y;
-    // ---- cabeçalho: logo | PROCESSO | IDENTIFICAÇÃO | VALIDADE ----
-    var lg = 47, cw = (LW - lg) / 3, h1 = 6.5, h2 = 11.5;
+    // ---- cabeçalho: logo | PROCESSO | IDENTIFICAÇÃO ----
+    var lg = 47, cw = (LW - lg) / 2, h1 = 6.5, h2 = 11.5;
     img(X + 1.5, y + 1.2, lg - 3, h1 + h2 - 2.4);
     lin(X + lg, y, X + lg, y + h1 + h2);
-    [['PROCESSO', 'CAIXA'], ['IDENTIFICAÇÃO', 'RQ 15'], ['VALIDADE', mesBR(d.validade) || '01/2020']].forEach(function (c, i) {
+    [['PROCESSO', 'CAIXA'], ['IDENTIFICAÇÃO', 'RQ 15']].forEach(function (c, i) {
       var x = X + lg + cw * i;
       if (i) lin(x, y, x, y + h1 + h2);
       txt(c[0], x + cw / 2, y + 4.6, 9.5, false, '#000000', 'c');

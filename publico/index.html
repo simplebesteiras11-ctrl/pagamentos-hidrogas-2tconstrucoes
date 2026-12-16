@@ -3124,7 +3124,7 @@ function telaLixeira(el) {
   function telaBackup(el) {
     el.innerHTML = '<div class="grid g2"><div class="card"><div class="hd"><h2>Backup completo</h2></div><div class="bd"><p class="mut" style="margin-top:0">Baixa um arquivo com todas as solicitações, o registro de alterações, solicitantes, favorecidos e opções. Guarde em lugar seguro (contém CPFs e dados bancários).</p><button class="btn pri" id="bkJ">' + ic('cloud') + 'Baixar backup (JSON)</button></div></div>' +
       '<div class="card"><div class="hd"><h2>Backup completo (CSV + documentos)</h2></div><div class="bd"><p class="mut" style="margin-top:0">Um arquivo ZIP com uma planilha CSV de cada parte do sistema e uma pasta <b>documentos</b>, com todos os PDFs salvos, organizados por solicitação.</p><button class="btn pri" id="bkZ">' + ic('cloud') + 'Baixar backup (CSV + documentos)</button></div></div>' +
-      '<div class="card" style="grid-column:1/-1"><div class="hd"><h2>Importar solicitações antigas (CSV)</h2></div><div class="bd"><p class="mut" style="margin-top:0">Para colocar no sistema as solicitações feitas antes do servidor. Use a planilha CSV com as mesmas colunas da <b>Planilha das solicitações</b> (nome, favorecido, valor, forma de pagamento, solicitação etc.). Antes de importar, o sistema mostra o que vai entrar e o que está com problema.</p><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn pri" id="impB" type="button">' + ic('file') + 'Escolher planilha CSV</button><input type="file" id="impF" accept=".csv,text/csv,text/plain" hidden><label class="mut sm2" style="display:flex;gap:6px;align-items:center">Empresa, se a planilha não tiver a coluna empresa: <select class="inp" id="impE" style="width:auto;height:36px"><option value="2T">2T Construções</option><option value="HIDROGAS">Hidrogás</option></select></label></div><div id="impR" style="margin-top:14px"></div></div></div>' +
+      '<div class="card" style="grid-column:1/-1"><div class="hd"><h2>Importar solicitações antigas (CSV)</h2></div><div class="bd"><p class="mut" style="margin-top:0">Para colocar no sistema as solicitações feitas antes do servidor. Use a planilha CSV com as mesmas colunas da <b>Planilha das solicitações</b> (nome, favorecido, valor, forma de pagamento, solicitação etc.). Antes de importar, o sistema mostra o que vai entrar e o que está com problema. Os solicitantes e favorecidos que ainda não estão no cadastro também são cadastrados, para aparecerem na lista ao criar uma solicitação.</p><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn pri" id="impB" type="button">' + ic('file') + 'Escolher planilha CSV</button><input type="file" id="impF" accept=".csv,text/csv,text/plain" hidden><label class="mut sm2" style="display:flex;gap:6px;align-items:center">Empresa, se a planilha não tiver a coluna empresa: <select class="inp" id="impE" style="width:auto;height:36px"><option value="2T">2T Construções</option><option value="HIDROGAS">Hidrogás</option></select></label></div><div id="impR" style="margin-top:14px"></div></div></div>' +
       '<div class="card"><div class="hd"><h2>Planilha das solicitações</h2></div><div class="bd"><p class="mut" style="margin-top:0">Todas as solicitações em CSV, para abrir no Excel.</p><button class="btn" id="bkC">' + ic('file') + 'Baixar planilha (CSV)</button></div></div></div>' +
       '<p class="mut sm2">Recomendado: baixar o backup toda semana. O Supabase também guarda cópias do banco (veja o README).</p>';
     function tudo(tab) {   // pagina de 1000 em 1000
@@ -3180,6 +3180,21 @@ function telaLixeira(el) {
         prontos.sort(function (a, b) { return a.ord < b.ord ? -1 : 1; });
         return { prontos: prontos, erros: erros };
       }
+      var novosS = 0, novosF = 0;
+      function cadastrar() {   // coloca no cadastro quem ainda não está lá, para aparecer na lista ao criar uma solicitação
+        var sb = cliente(), ms = {}, mf = {};
+        linhas.forEach(function (L) {
+          var d = L.dados, ns = d.sol_nome.trim().replace(/\s+/g, ' ');
+          ms[semAcento(ns)] = { nome: ns, cpf: dig(d.sol_cpf) || null, setor: d.sol_setor || null, c_custo: d.sol_ccusto || null, ativo: true };
+          var nf = d.fav_nome.trim(), fa = { nome: nf, doc: dig(d.fav_doc) || null };
+          ['banco', 'agencia', 'conta', 'digito', 'tipo_conta', 'chave_pix', 'tipo_chave'].forEach(function (k) { fa[k] = d[k] || null; });
+          mf[semAcento(nf)] = fa;
+        });
+        var ns = Object.keys(ms).filter(function (k) { return !S.sols.some(function (x) { return semAcento(x.nome) === k; }); }).map(function (k) { return ms[k]; });
+        var nf2 = Object.keys(mf).filter(function (k) { var f = mf[k]; return !S.favs.some(function (x) { return (f.doc && x.doc === f.doc) || semAcento(x.nome) === k; }); }).map(function (k) { return mf[k]; });
+        novosS = ns.length; novosF = nf2.length;
+        return Promise.all([ns.length ? q(sb.from('solicitantes').insert(ns)) : null, nf2.length ? q(sb.from('favorecidos').insert(nf2)) : null]).then(function () { return carregarBase(); });
+      }
       $('#impB').addEventListener('click', function () { $('#impF').click(); });
       $('#impF').addEventListener('change', function () {
         var f = this.files && this.files[0], R = $('#impR'); if (!f) return;
@@ -3190,16 +3205,21 @@ function telaLixeira(el) {
           var m = montar(rows, $('#impE').value);
           var h = '<p><b>' + m.prontos.length + '</b> solicitação(ões) pronta(s) para importar' + (m.erros.length ? ' e <b>' + m.erros.length + '</b> com problema (não entram)' : '') + '.</p>';
           if (m.erros.length) h += '<ul class="mut sm2" style="margin:6px 0 10px 18px">' + m.erros.slice(0, 8).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + (m.erros.length > 8 ? '<li>… e mais ' + (m.erros.length - 8) + '.</li>' : '') + '</ul>';
-          if (m.prontos.length) h += '<p class="mut sm2" style="margin-top:0">Cada uma entra com um número novo do sistema. O código antigo fica anotado nas observações.</p><button class="btn pri" id="impGo" type="button">Importar ' + m.prontos.length + ' solicitação(ões)</button>';
+          if (m.prontos.length) h += '<p class="mut sm2" style="margin-top:0">Cada uma entra com um número novo do sistema. O código antigo fica anotado nas observações.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri" id="impGo" type="button">Importar ' + m.prontos.length + ' solicitação(ões)</button><button class="btn" id="impCad" type="button">Só cadastrar solicitantes e favorecidos</button></div>';
           R.innerHTML = h; linhas = m.prontos;
+          var cad = $('#impCad');
+          if (cad) cad.addEventListener('click', function () {
+            var b2 = this; carregando(b2, true);
+            cadastrar().then(function () { R.innerHTML = '<p><b>' + novosS + '</b> solicitante(s) e <b>' + novosF + '</b> favorecido(s) novos no cadastro. Nenhuma solicitação foi criada.</p>'; toast('Cadastro atualizado.'); }).catch(function (e) { toast(erroMsg(e), true); }).then(function () { carregando(b2, false); });
+          });
           var go = $('#impGo'); if (!go) return;
           go.addEventListener('click', function () {
             var b = this, sb = cliente(), i = 0, okc = 0, bad = [];
             carregando(b, true);
-            (function prox() {
+            cadastrar().catch(function (e) { bad.push('cadastro: ' + erroMsg(e)); }).then(function () { (function prox() {
               if (i >= linhas.length) {
                 carregando(b, false);
-                R.innerHTML = '<p><b>' + okc + '</b> solicitação(ões) importada(s)' + (bad.length ? ', <b>' + bad.length + '</b> não entraram: ' + esc(bad.slice(0, 3).join(' · ')) : '') + '.</p>';
+                R.innerHTML = '<p><b>' + okc + '</b> solicitação(ões) importada(s); <b>' + novosS + '</b> solicitante(s) e <b>' + novosF + '</b> favorecido(s) novos no cadastro' + (bad.length ? ', <b>' + bad.length + '</b> não entraram: ' + esc(bad.slice(0, 3).join(' · ')) : '') + '.</p>';
                 toast('Importação concluída: ' + okc + ' solicitações.', bad.length > 0); return;
               }
               var L = linhas[i++];
@@ -3207,7 +3227,7 @@ function telaLixeira(el) {
                 .then(function (r) { var x = Array.isArray(r) ? r[0] : r; return L.sit !== 'pendente' ? q(sb.rpc('drp_situacao', { drp: x.id, situacao: L.sit })) : null; })
                 .then(function () { okc++; }, function (e) { bad.push('linha ' + i + ': ' + erroMsg(e)); })
                 .then(prox);
-            })();
+            })(); });
           });
         };
         rd.readAsText(f, 'utf-8'); this.value = '';

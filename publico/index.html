@@ -2893,7 +2893,7 @@ function dataBR(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
       f: [['nome', 'Nome completo ou razão social', 1, 'c12'], ['doc', 'CPF/CNPJ', 0, 'c6', 'doc'], ['banco', 'Banco', 0, 'c6', 'op:banco'], ['agencia', 'Agência', 0, 'c4', 'num'], ['conta', 'Conta', 0, 'c4', 'num'], ['digito', 'Dígito', 0, 'c4', 'dig'], ['tipo_conta', 'Tipo de conta', 0, 'c6', 'op:tipo_conta'], ['tipo_chave', 'Tipo de chave PIX', 0, 'c6', 'op:tipo_chave'], ['chave_pix', 'Chave PIX', 0, 'c12']] }
   };
   function telaCadastro(t) {
-    var c = CAD[t], pg = moldura(t === 'sol' ? 'solicitantes' : 'favorecidos', c.tit, 'Cadastros', (t === 'sol' ? '<button class="btn" id="cImp">' + ic('upload') + '<span class="t">Importar lista</span></button>' : '') + '<button class="btn pri" id="cNovo">' + ic('plus') + '<span class="t">Novo ' + c.um + '</span></button>');
+    var c = CAD[t], pg = moldura(t === 'sol' ? 'solicitantes' : 'favorecidos', c.tit, 'Cadastros', (t === 'sol' ? '<button class="btn" id="cImp">' + ic('upload') + '<span class="t">Importar lista</span></button>' : '') + (t === 'fav' ? '<button class="btn" id="cHist">' + ic('upload') + '<span class="t">Trazer do histórico</span></button>' : '') + '<button class="btn pri" id="cNovo">' + ic('plus') + '<span class="t">Novo ' + c.um + '</span></button>');
     var busca = '', inat = false;
     pg.innerHTML = '<div class="card"><div class="filtros"><div class="busca">' + ic('search') + '<input class="inp" id="cB" placeholder="Pesquisar ' + c.um + '" aria-label="Pesquisar"></div><label class="chk"><input type="checkbox" id="cI"> Mostrar desativados</label></div><div class="tw" id="cL"></div></div>';
     function lista() {
@@ -2908,8 +2908,35 @@ function dataBR(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
     $('#cL').addEventListener('click', function (e) { var tr = e.target.closest('tr[data-id]'); if (tr) editarCad(t, tr.dataset.id, lista); });
     $('#cNovo').addEventListener('click', function () { editarCad(t, null, lista); });
     if ($('#cImp')) $('#cImp').addEventListener('click', function () { importarLista(lista); });
+    if ($('#cHist')) $('#cHist').addEventListener('click', function () { favoritosDoHistorico(this, lista); });
     carregarBase().then(lista).catch(function (e) { toast(erroMsg(e), true); });
     lista();
+  }
+
+  // ---- traz para o cadastro os favorecidos que já aparecem nas solicitações (histórico) ----
+  function favoritosDoHistorico(btn, depois) {
+    var sb = cliente(), todas = [];
+    function pg(i) { return q(sb.from('drps').select('fav_nome,fav_doc,banco,agencia,conta,digito,tipo_conta,chave_pix,tipo_chave,criado_em').order('criado_em', { ascending: false }).range(i, i + 999)).then(function (r) { todas = todas.concat(r); return r.length === 1000 ? pg(i + 1000) : todas; }); }
+    carregando(btn, true);
+    carregarBase().then(function () { return pg(0); }).then(function (l) {
+      var vistos = {}, novos = [];
+      l.forEach(function (d) {   // da mais recente para a mais antiga: vale o dado mais novo de cada favorecido
+        var nome = String(d.fav_nome || '').trim().replace(/\s+/g, ' '), doc = dig(d.fav_doc) || null, k = semAcento(nome);
+        if (nome.length < 2 || vistos[k] || (doc && vistos['#' + doc])) return;
+        vistos[k] = 1; if (doc) vistos['#' + doc] = 1;
+        if (S.favs.some(function (x) { return (doc && x.doc === doc) || semAcento(x.nome) === k; })) return;
+        var fa = { nome: nome, doc: doc };
+        ['banco', 'agencia', 'conta', 'digito', 'tipo_conta', 'chave_pix', 'tipo_chave'].forEach(function (c) { fa[c] = d[c] || null; });
+        novos.push(fa);
+      });
+      carregando(btn, false);
+      if (!novos.length) { toast('Todos os favorecidos do histórico já estão no cadastro.'); return; }
+      if (!confirm('Achei ' + novos.length + ' favorecido(s) no histórico que ainda não estão no cadastro. Colocar todos?')) return;
+      carregando(btn, true);
+      var lotes = []; for (var i = 0; i < novos.length; i += 200) lotes.push(novos.slice(i, i + 200));
+      return lotes.reduce(function (p, lote) { return p.then(function () { return q(sb.from('favorecidos').insert(lote)); }); }, Promise.resolve())
+        .then(function () { return carregarBase(); }).then(function () { carregando(btn, false); depois(); toast(novos.length + ' favorecido(s) adicionados ao cadastro.'); });
+    }).catch(function (e) { carregando(btn, false); toast(erroMsg(e), true); });
   }
 
   // ---- importar lista de solicitantes (planilha .xlsx/.csv ou texto colado) ----

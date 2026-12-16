@@ -3124,6 +3124,7 @@ function telaLixeira(el) {
   function telaBackup(el) {
     el.innerHTML = '<div class="grid g2"><div class="card"><div class="hd"><h2>Backup completo</h2></div><div class="bd"><p class="mut" style="margin-top:0">Baixa um arquivo com todas as solicitações, o registro de alterações, solicitantes, favorecidos e opções. Guarde em lugar seguro (contém CPFs e dados bancários).</p><button class="btn pri" id="bkJ">' + ic('cloud') + 'Baixar backup (JSON)</button></div></div>' +
       '<div class="card"><div class="hd"><h2>Backup completo (CSV + documentos)</h2></div><div class="bd"><p class="mut" style="margin-top:0">Um arquivo ZIP com uma planilha CSV de cada parte do sistema e uma pasta <b>documentos</b>, com todos os PDFs salvos, organizados por solicitação.</p><button class="btn pri" id="bkZ">' + ic('cloud') + 'Baixar backup (CSV + documentos)</button></div></div>' +
+      '<div class="card" style="grid-column:1/-1"><div class="hd"><h2>Importar solicitações antigas (CSV)</h2></div><div class="bd"><p class="mut" style="margin-top:0">Para colocar no sistema as solicitações feitas antes do servidor. Use a planilha CSV com as mesmas colunas da <b>Planilha das solicitações</b> (nome, favorecido, valor, forma de pagamento, solicitação etc.). Antes de importar, o sistema mostra o que vai entrar e o que está com problema.</p><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn pri" id="impB" type="button">' + ic('file') + 'Escolher planilha CSV</button><input type="file" id="impF" accept=".csv,text/csv,text/plain" hidden><label class="mut sm2" style="display:flex;gap:6px;align-items:center">Empresa, se a planilha não tiver a coluna empresa: <select class="inp" id="impE" style="width:auto;height:36px"><option value="2T">2T Construções</option><option value="HIDROGAS">Hidrogás</option></select></label></div><div id="impR" style="margin-top:14px"></div></div></div>' +
       '<div class="card"><div class="hd"><h2>Planilha das solicitações</h2></div><div class="bd"><p class="mut" style="margin-top:0">Todas as solicitações em CSV, para abrir no Excel.</p><button class="btn" id="bkC">' + ic('file') + 'Baixar planilha (CSV)</button></div></div></div>' +
       '<p class="mut sm2">Recomendado: baixar o backup toda semana. O Supabase também guarda cópias do banco (veja o README).</p>';
     function tudo(tab) {   // pagina de 1000 em 1000
@@ -3139,6 +3140,79 @@ function telaLixeira(el) {
         toast('Backup baixado: ' + r[0].length + ' solicitações.');
       }).catch(function (x) { toast(erroMsg(x), true); }).then(function () { carregando(b, false); });
     });
+    (function importarCsv() {
+      var linhas = [];
+      function tabela(txt) {
+        txt = String(txt).replace(/^\ufeff/, '');
+        var prim = txt.split(/\r?\n/)[0] || '', sep = (prim.split(';').length >= prim.split(',').length) ? ';' : ',';
+        var out = [], row = [], cel = '', asp = false;
+        for (var i = 0; i < txt.length; i++) {
+          var c = txt[i];
+          if (asp) { if (c === '"') { if (txt[i + 1] === '"') { cel += '"'; i++; } else asp = false; } else cel += c; }
+          else if (c === '"') asp = true;
+          else if (c === sep) { row.push(cel); cel = ''; }
+          else if (c === '\n') { row.push(cel); out.push(row); row = []; cel = ''; }
+          else if (c !== '\r') cel += c;
+        }
+        if (cel !== '' || row.length) { row.push(cel); out.push(row); }
+        return out.filter(function (r) { return r.some(function (x) { return String(x).trim() !== ''; }); });
+      }
+      function chave(h) { return String(h).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''); }
+      var ALIAS = { solicitante: 'sol_nome', nome_solicitante: 'sol_nome', cpf_solicitante: 'sol_cpf', setor: 'sol_setor', centro_de_custo: 'sol_ccusto', c_custo: 'sol_ccusto', data: 'data_sol', data_da_solicitacao: 'data_sol', favorecido: 'fav_nome', cpf_cnpj_favorecido: 'fav_doc', agencia: 'agencia', chave: 'chave_pix', valor_r: 'valor', forma_de_pagamento: 'forma', condicoes_de_pagamento: 'condicao', data_prevista_para_pagamento: 'data_pag', razao: 'solicitacao', razao_do_pagamento: 'solicitacao', observacoes: 'obs', validade_do_documento: 'validade' };
+      function dataIso(v) { v = String(v || '').trim(); var m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(v); if (m) return m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2); m = /^(\d{4})-(\d{2})-(\d{2})/.exec(v); return m ? m[0] : ''; }
+      function mesIso(v) { v = String(v || '').trim(); var m = /^(\d{1,2})\/(\d{4})$/.exec(v); if (m) return m[2] + '-' + ('0' + m[1]).slice(-2); m = /^(\d{4})-(\d{2})/.exec(v); return m ? m[1] + '-' + m[2] : ''; }
+      function num(v) { v = String(v == null ? '' : v).replace(/[^\d.,-]/g, ''); if (v.indexOf(',') >= 0) v = v.replace(/\./g, '').replace(',', '.'); var n = Number(v); return isFinite(n) ? n : 0; }
+      function emp(v, padrao) { var u = String(v || '').toUpperCase(); if (/HIDRO/.test(u)) return 'HIDROGAS'; if (/2T/.test(u)) return '2T'; return padrao; }
+      function montar(rows, padrao) {
+        var cab = rows[0].map(function (h) { var k = chave(h); return ALIAS[k] || k; }), prontos = [], erros = [];
+        rows.slice(1).forEach(function (r, i) {
+          var o = {}; cab.forEach(function (k, j) { o[k] = r[j] == null ? '' : String(r[j]).trim(); });
+          var d = { sol_nome: o.sol_nome, sol_cpf: (o.sol_cpf || '').replace(/\D/g, ''), sol_setor: o.sol_setor, sol_ccusto: o.sol_ccusto, data_sol: dataIso(o.data_sol), validade: mesIso(o.validade), fav_nome: o.fav_nome, fav_doc: (o.fav_doc || '').replace(/\D/g, ''), banco: o.banco, agencia: o.agencia, conta: o.conta, digito: o.digito, tipo_conta: o.tipo_conta, chave_pix: o.chave_pix, tipo_chave: o.tipo_chave, valor: num(o.valor), condicao: o.condicao, forma: o.forma, data_pag: dataIso(o.data_pag), solicitacao: o.solicitacao, obs: o.obs };
+          var falta = []; if (!d.sol_nome) falta.push('solicitante'); if (!d.fav_nome) falta.push('favorecido'); if (!d.forma) falta.push('forma de pagamento'); if (!d.solicitacao) falta.push('solicitação'); if (!(d.valor > 0)) falta.push('valor');
+          if (falta.length) { erros.push('Linha ' + (i + 2) + ': falta ' + falta.join(', ')); return; }
+          var velho = o.codigo ? 'Importada da planilha antiga (' + o.codigo + ').' : 'Importada da planilha antiga.';
+          d.obs = d.obs ? d.obs + ' ' + velho : velho;
+          var dados = {}; Object.keys(d).forEach(function (k) { dados[k] = d[k] == null || d[k] === '' ? (k === 'valor' ? '' : '') : String(d[k]); });
+          dados.valor = d.valor.toFixed(2);
+          var sit = chave(o.situacao || ''); if (['pendente', 'aprovada', 'paga', 'cancelada'].indexOf(sit) < 0) sit = 'pendente';
+          prontos.push({ empresa: emp(o.empresa, padrao), dados: dados, sit: sit, ord: (d.data_sol || '9999') + ('000000' + i).slice(-6) });
+        });
+        prontos.sort(function (a, b) { return a.ord < b.ord ? -1 : 1; });
+        return { prontos: prontos, erros: erros };
+      }
+      $('#impB').addEventListener('click', function () { $('#impF').click(); });
+      $('#impF').addEventListener('change', function () {
+        var f = this.files && this.files[0], R = $('#impR'); if (!f) return;
+        var rd = new FileReader();
+        rd.onload = function () {
+          var rows = tabela(rd.result);
+          if (rows.length < 2) { R.innerHTML = '<div class="vazio">A planilha está vazia ou não tem linhas de dados.</div>'; return; }
+          var m = montar(rows, $('#impE').value);
+          var h = '<p><b>' + m.prontos.length + '</b> solicitação(ões) pronta(s) para importar' + (m.erros.length ? ' e <b>' + m.erros.length + '</b> com problema (não entram)' : '') + '.</p>';
+          if (m.erros.length) h += '<ul class="mut sm2" style="margin:6px 0 10px 18px">' + m.erros.slice(0, 8).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + (m.erros.length > 8 ? '<li>… e mais ' + (m.erros.length - 8) + '.</li>' : '') + '</ul>';
+          if (m.prontos.length) h += '<p class="mut sm2" style="margin-top:0">Cada uma entra com um número novo do sistema. O código antigo fica anotado nas observações.</p><button class="btn pri" id="impGo" type="button">Importar ' + m.prontos.length + ' solicitação(ões)</button>';
+          R.innerHTML = h; linhas = m.prontos;
+          var go = $('#impGo'); if (!go) return;
+          go.addEventListener('click', function () {
+            var b = this, sb = cliente(), i = 0, okc = 0, bad = [];
+            carregando(b, true);
+            (function prox() {
+              if (i >= linhas.length) {
+                carregando(b, false);
+                R.innerHTML = '<p><b>' + okc + '</b> solicitação(ões) importada(s)' + (bad.length ? ', <b>' + bad.length + '</b> não entraram: ' + esc(bad.slice(0, 3).join(' · ')) : '') + '.</p>';
+                toast('Importação concluída: ' + okc + ' solicitações.', bad.length > 0); return;
+              }
+              var L = linhas[i++];
+              q(sb.rpc('criar_drp', { empresa: L.empresa, dados: L.dados, solicitante_id: null, favorecido_id: null, origem: null }))
+                .then(function (r) { var x = Array.isArray(r) ? r[0] : r; return L.sit !== 'pendente' ? q(sb.rpc('drp_situacao', { drp: x.id, situacao: L.sit })) : null; })
+                .then(function () { okc++; }, function (e) { bad.push('linha ' + i + ': ' + erroMsg(e)); })
+                .then(prox);
+            })();
+          });
+        };
+        rd.readAsText(f, 'utf-8'); this.value = '';
+      });
+    })();
     $('#bkZ').addEventListener('click', function () {
       var b = this; carregando(b, true);
       var tabelas = ['drps', 'drp_historico', 'solicitantes', 'favorecidos', 'opcoes', 'drps_excluidas', 'drp_pdfs'];

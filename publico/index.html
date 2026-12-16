@@ -2408,8 +2408,8 @@ function dataBR(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
   function chaveOk(v, t) {
     var d = dig(v);
     if (!t) return 'Escolha o tipo da chave.';
-    if (t === 'CPF') return cpfOk(d) ? '' : 'CPF inválido. Confira os números.';
-    if (t === 'CNPJ') return cnpjOk(d) ? '' : 'CNPJ inválido. Confira os números.';
+    // PIX por CPF/CNPJ: aceita qualquer número (não confere dígito verificador, para não travar a solicitação)
+    if (t === 'CPF' || t === 'CNPJ') return d.length ? '' : 'Informe a chave PIX.';
     if (t === 'Telefone') return d.length === 10 || d.length === 11 ? '' : 'Telefone com DDD: 10 ou 11 números.';
     if (t === 'E-mail') return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v) ? '' : 'E-mail inválido.';
     if (t === 'Aleatória') return /^[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}$/i.test(String(v).trim()) ? '' : 'A chave aleatória tem 32 letras e números (ex.: 1a2b3c4d-…).';
@@ -2676,7 +2676,6 @@ function dataBR(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
     if (def && reqCampo(def) && !v) return k === 'fav_doc' ? 'Informe o CPF ou CNPJ de quem vai receber.' : k === 'chave_pix' ? 'Informe a chave PIX.' : k === 'tipo_chave' ? 'Escolha o tipo da chave.' : 'Campo obrigatório.';
     if (k === 'chave_pix') return chaveOk(v, FM.tipo_chave);
     if (k === 'sol_cpf' && v && !cpfOk(v)) return 'CPF inválido. Confira os números.';
-    if (k === 'fav_doc' && v && !docOk(v)) return dig(v).length === 14 ? 'CNPJ inválido. Confira os números.' : dig(v).length === 11 ? 'CPF inválido. Confira os números.' : 'Digite 11 números (CPF) ou 14 (CNPJ).';
     if (k === 'valor' && v && !(Number(v) > 0)) return 'O valor precisa ser maior que zero.';
     if ((k === 'data_sol' || k === 'data_pag') && v && !/^\d{4}-\d{2}-\d{2}$/.test(v)) return 'Data inválida.';
     if (k === 'data_pag' && v && FM.data_sol && v < FM.data_sol) return 'A data do pagamento é antes da data da solicitação.';

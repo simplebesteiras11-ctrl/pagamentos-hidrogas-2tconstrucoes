@@ -532,6 +532,10 @@ kbd{font-family:var(--mono);font-size:10.5px;line-height:1;padding:3px 5px;borde
 .nav a kbd{margin-left:auto;opacity:0;transition:opacity .15s}
 .nav a:hover kbd{opacity:1}
 .nav a kbd+.ind{margin-left:8px}
+.nav .bdg{margin-left:auto;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--emp);color:#fff;font-size:11px;font-weight:700;display:inline-grid;place-items:center;line-height:1} .nav .bdg+.ind{margin-left:8px}
+@media (max-width:640px){body .barra{flex-wrap:wrap}body .barra .sp{display:none}body .barra .btn.lg{flex:1 1 100%;order:3}body .barra #limpar,body .barra #salvaRasc{flex:1 1 0;order:1;height:44px;justify-content:center;padding-left:10px;padding-right:10px}}
+.rcl{display:grid;gap:12px}.rcc{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:16px 18px}.rcc .inf{flex:1 1 240px;min-width:0}.rcc .tt{font-weight:600;overflow-wrap:anywhere}.rcc .sub{color:var(--mut);font-size:13px;overflow-wrap:anywhere}.rcc .vl{font-family:var(--mono)}.rcc .acs{display:flex;gap:8px;flex-wrap:wrap}@media (max-width:640px){.rcc .acs{width:100%}.rcc .acs .btn{flex:1}}
+
 @media (max-width:1000px){.nav a kbd{display:none}}
 
 /* ---------- animações (mola), respeitando "reduzir movimento" ---------- */
@@ -2038,7 +2042,7 @@ function dataBR(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
 
   // ================= moldura =================
   var MENU = [
-    ['painel', 'home', 'Visão geral'], ['nova', 'plus', 'Nova solicitação'], ['historico', 'list', 'Histórico'],
+    ['painel', 'home', 'Visão geral'], ['nova', 'plus', 'Nova solicitação'], ['historico', 'list', 'Histórico'], ['rascunhos', 'file', 'Rascunhos'],
     ['-', 'Cadastros'], ['solicitantes', 'user', 'Solicitantes'], ['favorecidos', 'bank', 'Favorecidos'],
     ['-', 'Sistema'], ['config', 'cog', 'Configurações']
   ];
@@ -2047,7 +2051,7 @@ function dataBR(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
     var nav = MENU.map(function (m) {
       if (m[0] === '-') return '<div class="grp">' + esc(m[1]) + '</div>';
       var kb = { painel: 'V', nova: 'N', historico: 'H' }[m[0]];
-      return '<a href="#/' + m[0] + '" class="' + (id === m[0] ? 'on' : '') + '"' + (id === m[0] ? ' aria-current="page"' : '') + '>' + ic(m[1]) + '<span>' + esc(m[2]) + '</span>' + (kb ? '<kbd>' + kb + '</kbd>' : '') + '<i class="ind"></i></a>';
+      return '<a href="#/' + m[0] + '" class="' + (id === m[0] ? 'on' : '') + '"' + (id === m[0] ? ' aria-current="page"' : '') + '>' + ic(m[1]) + '<span>' + esc(m[2]) + '</span>' + (kb ? '<kbd>' + kb + '</kbd>' : '') + (m[0] === 'rascunhos' && rascsN() ? '<b class="bdg">' + rascsN() + '</b>' : '') + '<i class="ind"></i></a>';
     }).join('');
     app.innerHTML = '<div class="app" id="shell">' +
       '<aside class="side"><div class="marca"><b>' + ic('mark') + '</b><span>Solicitação<small>de Pagamentos</small></span><button class="fecha" id="fechaMenu" aria-label="Fechar menu">' + ic('back') + '</button></div>' +
@@ -2164,6 +2168,7 @@ function dataBR(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
     if (r === 'editar') return telaNova(null, h[1]);
     if (r === 'duplicar') return telaNova(null, null, h[1]);
     if (r === 'historico') return telaHistorico();
+    if (r === 'rascunhos') return telaRascunhos();
     if (r === 'drp') return telaDetalhe(h[1]);
     if (r === 'solicitantes') return telaCadastro('sol');
     if (r === 'favorecidos') return telaCadastro('fav');
@@ -2386,6 +2391,73 @@ function dataBR(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
     montaSol();
     desenharForm(pg);
   }
+
+  // ================= rascunhos (vários por usuário, guardados neste aparelho) =================
+  // Um rascunho só some quando a solicitação é enviada com sucesso ou quando a pessoa exclui.
+  function rascsKey() { return 'sp-rascunhos-' + (S.user ? S.user.id : ''); }
+  function rascsLer() { try { var a = JSON.parse(localStorage.getItem(rascsKey()) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function rascsGravar(a) { try { localStorage.setItem(rascsKey(), JSON.stringify(a)); return true; } catch (e) { return false; } }
+  function formComDados(f) { return !!f && ['fav_nome', 'chave_pix', 'fav_doc', 'valor', 'razao', 'obs', 'banco', 'agencia', 'conta'].some(function (k) { return String(f[k] == null ? '' : f[k]).trim() !== ''; }); }
+  function emAndamento() {
+    var f = null; try { f = JSON.parse(localStorage.getItem(rascKey()) || 'null'); } catch (e) {}
+    if (!f || f.modo !== 'nova' || !f.empresa || !formComDados(f)) return null;
+    if (f._rid && rascsLer().some(function (r) { return r.id === f._rid; })) return null;   // já está na lista
+    return f;
+  }
+  function rascsN() { return rascsLer().length + (emAndamento() ? 1 : 0); }
+  function rascsTirar(id) { if (!id) return; rascsGravar(rascsLer().filter(function (r) { return r.id !== id; })); }
+  function rascsGuardar(f) {
+    var c = JSON.parse(JSON.stringify(f)); delete c._rec;
+    c._rid = c._rid || ('r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
+    var lista = rascsLer().filter(function (r) { return r.id !== c._rid; });
+    lista.unshift({ id: c._rid, ts: Date.now(), f: c });
+    return rascsGravar(lista.slice(0, 60)) ? c._rid : null;
+  }
+  function salvarComoRascunho() {
+    if (!FM || FM.modo !== 'nova') return;
+    if (!formComDados(FM)) { toast('Preencha alguma coisa antes de salvar o rascunho.', true); return; }
+    clearTimeout(tRasc);
+    var id = rascsGuardar(FM);
+    if (!id) { toast('Não deu para guardar o rascunho neste aparelho (sem espaço). Envie a solicitação ou libere espaço.', true); return; }
+    try { localStorage.removeItem(rascKey()); } catch (e) {}
+    toast('Rascunho salvo. Ele fica em "Rascunhos" até você enviar.');
+    location.hash = '#/rascunhos';
+  }
+  function rascQuando(ts) { var d = new Date(ts); return d.toLocaleDateString('pt-BR') + ' às ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
+  function telaRascunhos() {
+    var pg = moldura('rascunhos', 'Rascunhos', 'Solicitações', btnNova);
+    var lista = rascsLer(), cur = emAndamento();
+    var itens = (cur ? [{ id: '', ts: Date.now(), f: cur, andamento: true }] : []).concat(lista);
+    if (!itens.length) {
+      pg.innerHTML = '<div class="card"><div class="vazio">' + ic('cloud') + '<p>Nenhum rascunho.</p><p class="mut sm2">Na tela de nova solicitação, clique em “Salvar rascunho” para guardar e enviar depois. Se der erro ao enviar, o que você preencheu continua aqui.</p></div></div>';
+      return;
+    }
+    pg.innerHTML = '<p class="mut" style="margin:0 0 14px">Rascunhos de ' + esc(S.perfil.nome.split(' ')[0]) + ', guardados neste aparelho. Quando a solicitação é enviada, o rascunho some sozinho.</p><div class="rcl">' +
+      itens.map(function (r, i) {
+        var f = r.f, v = String(moeda(f.valor) || (f.valor == null ? '' : f.valor)).replace(/^R\$\s*/, '').trim(); v = v ? esc('R$ ' + v) : '';
+        return '<div class="card rcc"><div class="inf"><div class="tt">' + esc(f.fav_nome || 'Sem favorecido') + (v ? ' · <span class="vl">' + v + '</span>' : '') + '</div>' +
+          '<div class="sub">' + esc(EMPN[f.empresa] || f.empresa) + (f.razao ? ' · ' + esc(String(f.razao).slice(0, 90)) : '') + '</div>' +
+          '<div class="sub">' + (r.andamento ? 'Em andamento (ainda não salvo como rascunho)' : 'Salvo em ' + rascQuando(r.ts)) + '</div></div>' +
+          '<div class="acs"><button class="btn pri sm" data-rc="' + i + '">' + ic('edit') + 'Continuar</button>' +
+          (r.andamento ? '' : '<button class="btn bad sm" data-rx="' + i + '">' + ic('trash') + 'Excluir</button>') + '</div></div>';
+      }).join('') + '</div>';
+    pg.addEventListener('click', function (e) {
+      var c = e.target.closest('[data-rc]'), x = e.target.closest('[data-rx]');
+      if (c) {
+        var r = itens[+c.dataset.rc], f = JSON.parse(JSON.stringify(r.f));
+        if (!r.andamento) {   // o que estiver em andamento não se perde: vira rascunho também
+          var atual0 = emAndamento(); if (atual0) rascsGuardar(atual0);
+          f._rid = r.id;
+        }
+        f.modo = 'nova';
+        try { localStorage.setItem(rascKey(), JSON.stringify(f)); } catch (er) { toast('Não deu para abrir o rascunho.', true); return; }
+        location.hash = '#/nova/' + f.empresa;
+      } else if (x) {
+        var d = itens[+x.dataset.rx];
+        confirma('Excluir este rascunho?', 'O que foi preenchido nele será apagado e não volta.', 'Excluir', true).then(function (s) { if (s) { rascsTirar(d.id); toast('Rascunho excluído.'); telaRascunhos(); } });
+      }
+    });
+  }
   function escolherEmpresa(pg) {
     pg.innerHTML = '<p class="mut" style="margin:0 0 16px">Para qual empresa é esta solicitação? O documento sai com o modelo e o logotipo dela.</p><div class="escolha">' +
       ['2T', 'HIDROGAS'].map(function (e) { return '<button data-emp="' + e + '" data-esc="' + e + '"><img src="' + LOGOS[e] + '" alt=""><span><b>' + esc(EMPN[e]) + '</b><br><small>Numeração DRP_' + e + '_0001…</small></span></button>'; }).join('') + '</div>';
@@ -2487,11 +2559,12 @@ function dataBR(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
       '<section class="card sec" id="s-fav"><div class="hd"><span class="n">2</span><h2>Dados do favorecido</h2></div><div class="bd"><div id="bx_fav">' + buscaHtml('fav') + '</div><div class="fg" style="margin-top:14px">' + recebHtml() + CAMPOS.fav.map(campoHtml).join('') + '</div></div></section>' +
       '<section class="card sec" id="s-pag"><div class="hd"><span class="n">3</span><h2>Dados do pagamento</h2></div><div class="bd"><div class="fg">' + CAMPOS.pag.map(campoHtml).join('') + '</div></div></section>' +
       '<div class="barra"><span class="rasc" id="rasc">' + (ed ? '' : ic('cloud') + (FM._rec ? 'Rascunho recuperado' : 'Rascunho salvo no aparelho')) + '</span><span class="sp"></span>' +
-      (ed ? '<a class="btn" href="#/drp/' + esc(FM.id) + '">Cancelar</a>' : '<button class="btn ghost" type="button" id="limpar">Limpar</button>') +
+      (ed ? '<a class="btn" href="#/drp/' + esc(FM.id) + '">Cancelar</a>' : '<button class="btn ghost" type="button" id="limpar">Limpar</button><button class="btn" type="button" id="salvaRasc">' + ic('cloud') + 'Salvar rascunho</button>') +
       '<button class="btn emp lg" type="submit">' + ic('eye') + 'Visualizar documento</button></div>' +
       '</form><aside class="lado"><div class="card"><div class="hd"><h3>Prévia do documento</h3></div><div class="bd"><div class="mini" id="mini"></div><p class="mut sm2" style="margin:10px 0 0">Atualiza enquanto você digita. Clique em “Visualizar documento” para ver em tamanho real.</p></div></div></aside></div>';
     if (!S.sols.length && !S.favs.length) {} // nada
     ligarForm(pg);
+    if ($('#salvaRasc')) $('#salvaRasc').addEventListener('click', salvarComoRascunho);
     montaSol(); miniPrevia();
   }
   var tMini = 0, tRasc = 0;
@@ -2750,7 +2823,7 @@ function dataBR(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
       return q(sb.rpc('criar_drp', { empresa: FM.empresa, dados: payload(), solicitante_id: FM.solicitante_id || null, favorecido_id: FM.favorecido_id || null, origem: FM.origem || null }))
         .then(function (r) { var x = Array.isArray(r) ? r[0] : r; return carregarDrp(x.id); });
     }).then(function (d) {
-      if (FM.modo === 'nova') localStorage.removeItem(rascKey());
+      if (FM.modo === 'nova') { localStorage.removeItem(rascKey()); rascsTirar(FM._rid); }
       guardarPdf(d).catch(function () { toast('A solicitação foi salva, mas o PDF não foi guardado. Tente salvar de novo.', true); });
       carregarBase().catch(function () {});
       return d;

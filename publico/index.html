@@ -1579,7 +1579,8 @@ function dataBR(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
     rect(X, topo, LW, y - topo, null, grosso);
 
     // rodapé discreto
-    var rod = (d.codigo ? d.codigo + '  ·  ' : '') + 'Emitido em ' + agora() + '  ·  Solicitação de Pagamentos';
+    var por = String(d.por || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    var rod = (d.codigo ? d.codigo + '  ·  ' : '') + (por ? 'Emitido por ' + por + ' em ' : 'Emitido em ') + agora() + '  ·  Solicitação de Pagamentos';
     txt(rod, X + LW, y + 5, 7, false, '#777777', 'r');
 
     if (d.situacao === 'cancelada') L.push({ t: 'm', s: 'CANCELADA', cor: '#D11F26' });
@@ -2317,9 +2318,26 @@ function dataBR(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
       var tr = e.target.closest('tr[data-id]'); if (tr) location.hash = '#/drp/' + tr.dataset.id;
     });
   }
-  function carregarDrp(id) { return q(cliente().from('drps').select('*').eq('id', id).single()); }
+  // Nome de quem criou a solicitação (vai no rodapé do documento): o próprio usuário, ou o nome gravado no registro de alterações.
+  function ponPor(rows) {
+    rows = [].concat(rows).filter(Boolean);
+    var falta = rows.filter(function (d) { return !d.por; });
+    falta.forEach(function (d) { if (d.criado_por && S.perfil && d.criado_por === S.perfil.id) d.por = S.perfil.nome; });
+    falta = falta.filter(function (d) { return !d.por && d.id; });
+    if (!falta.length || soCriacao()) return Promise.resolve(rows);
+    var ids = falta.map(function (d) { return d.id; }), partes = [], i;
+    for (i = 0; i < ids.length; i += 100) partes.push(ids.slice(i, i + 100));
+    return Promise.all(partes.map(function (c) {
+      return q(cliente().from('drp_historico').select('drp_id,quem_nome,acao,quando').in('acao', ['criou', 'duplicou']).in('drp_id', c));
+    })).then(function (res) {
+      var m = {}; res.forEach(function (l) { (l || []).forEach(function (h) { if (h.quem_nome && !m[h.drp_id]) m[h.drp_id] = h.quem_nome; }); });
+      falta.forEach(function (d) { if (m[d.id]) d.por = m[d.id]; });
+      return rows;
+    }).catch(function () { return rows; });
+  }
+  function carregarDrp(id) { return q(cliente().from('drps').select('*').eq('id', id).single()).then(function (d) { return ponPor(d).then(function () { return d; }); }); }
   // quem é "só criação" não lê a lista de solicitações: abre só a que acabou de criar (por uma hora)
-  function carregarDrpNova(id) { return soCriacao() ? q(cliente().rpc('drp_recente', { drp: id })) : carregarDrp(id); }
+  function carregarDrpNova(id) { return soCriacao() ? q(cliente().rpc('drp_recente', { drp: id })).then(function (d) { if (d && S.perfil) d.por = S.perfil.nome; return d; }) : carregarDrp(id); }
 
   // ================= PDF, impressão, imagem =================
   function nomeArq(d, ext) { return (d.codigo || 'DRP') + '.' + ext; }
@@ -2388,7 +2406,7 @@ function dataBR(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
         FM.solicitante_id = d.solicitante_id; FM.favorecido_id = d.favorecido_id;
         FM.receb = recDe(d.forma) || (d.chave_pix ? 'pix' : d.banco || d.conta ? 'dep' : '');
         FM.salvarSol = false; FM.salvarFav = false;
-        if (editarId) { FM.modo = 'editar'; FM.id = d.id; FM.versao = d.versao; FM.codigo = d.codigo; FM.numero = d.numero; FM.situacao = d.situacao; }
+        if (editarId) { FM.modo = 'editar'; FM.id = d.id; FM.versao = d.versao; FM.codigo = d.codigo; FM.numero = d.numero; FM.situacao = d.situacao; FM.por = d.por || ''; }
         else { FM.modo = 'duplicar'; FM.origem = d.id; FM.data_sol = hoje(); FM.data_pag = ''; FM.origemCod = d.codigo; }
         if (editarId && d.situacao === 'cancelada') { toast('Solicitação cancelada não pode ser editada.', true); location.hash = '#/drp/' + d.id; return; }
         desenharForm(pg);
@@ -2602,6 +2620,7 @@ function dataBR(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
     var d = {}; DADOS.forEach(function (k) { d[k] = FM[k]; }); limpaReceb(d);
     d.empresa = FM.empresa; d.numero = FM.numero || 0; d.codigo = FM.codigo || ''; d.situacao = FM.situacao || 'pendente';
     d.valor = FM.valor === '' ? '' : Number(FM.valor);
+    d.por = FM.modo === 'editar' ? (FM.por || '') : ((S.perfil && S.perfil.nome) || '');   // quem fez a solicitação
     return d;
   }
 
@@ -2906,7 +2925,7 @@ function dataBR(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
     $('#hLimpa').addEventListener('click', function () { $$('.ck,#ckAll', lista).forEach(function (c) { c.checked = false; }); contaSel(); });
     $('#hZip').addEventListener('click', function () {
       var ids = $$('.ck:checked', lista).map(function (c) { return c.value; }), b = this; carregando(b, true);
-      q(cliente().from('drps').select('*').in('id', ids)).then(function (ds) {
+      q(cliente().from('drps').select('*').in('id', ids)).then(function (ds) { return ponPor(ds); }).then(function (ds) {
         return ds.reduce(function (p, d) { return p.then(function (arr) { return DOC.pdf(d).then(function (by) { arr.push({ nome: d.codigo + '.pdf', dados: by }); return arr; }); }); }, Promise.resolve([]));
       }).then(function (arqs) { baixar(zip(arqs), 'Solicitacoes_' + hoje() + '.zip'); toast(arqs.length + ' PDF(s) no ZIP.'); })
         .catch(function (x) { toast(erroMsg(x), true); }).then(function () { carregando(b, false); });

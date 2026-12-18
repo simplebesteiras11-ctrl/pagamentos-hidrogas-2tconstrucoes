@@ -2208,6 +2208,7 @@ function dataBR(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
     ]).then(function (r) {
       if (!$('#kpis')) return;
       r.slice(0, 4).forEach(function (x) { if (x.error) throw x.error; });
+      if (Array.isArray(r[4])) r[4] = ordemDrps(r[4]);
       var tot = r[0].count || 0, t2 = r[1].count || 0, hg = r[2].count || 0, pend = r[3].count || 0;
       var mes = hoje().slice(0, 7), vm = r[5].filter(function (x) { return x.data_sol.slice(0, 7) === mes; }).reduce(function (a, x) { return a + Number(x.valor); }, 0);
       var ser = serie(r[5]);
@@ -2866,6 +2867,22 @@ function dataBR(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
 
   // ================= histórico =================
   var HF = { t: '', emp: '', de: '', ate: '', sit: '' };
+  // Lista na ordem do número: em cada empresa, o maior número fica em cima (0009, 0008, 0007...), mesmo que
+  // a solicitação de número menor tenha sido criada depois. As posições entre as empresas continuam as da lista.
+  function ordemDrps(rows) {
+    if (!rows || rows.length < 2) return rows || [];
+    function num(x) { var m = /(\d+)$/.exec(String((x && x.codigo) || '')); return m ? parseInt(m[1], 10) : -1; }
+    var por = {}, i;
+    rows.forEach(function (x, k) { (por[x.empresa] = por[x.empresa] || []).push(k); });
+    var out = rows.slice();
+    Object.keys(por).forEach(function (e) {
+      var pos = por[e], ord = pos.map(function (k) { return rows[k]; })
+        .sort(function (x, y) { return num(y) - num(x); });
+      for (i = 0; i < pos.length; i++) out[pos[i]] = ord[i];
+    });
+    return out;
+  }
+
   function telaHistorico() {
     var pg = moldura('historico', 'Histórico de solicitações', 'Solicitações', btnNova);
     if (S.buscaIni != null) { HF.t = S.buscaIni; S.buscaIni = null; }
@@ -2914,6 +2931,7 @@ function dataBR(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
       if (tt) { var pat = '%' + tt.replace(/[%_]/g, '') + '%'; qy = qy.or('codigo.ilike.' + JSON.stringify(pat) + ',sol_nome.ilike.' + JSON.stringify(pat) + ',fav_nome.ilike.' + JSON.stringify(pat)); }
       qy.then(function (r) {
         if (r.error) throw r.error;
+        r.data = ordemDrps(r.data);
         lista.innerHTML = tabelaDrps(r.data, true); contaSel();
         var soma = r.data.filter(function (x) { return x.situacao !== 'cancelada'; }).reduce(function (a, x) { return a + Number(x.valor); }, 0);
         $('#hRod').textContent = (r.count || 0) + ' solicitação(ões)' + (r.count > 500 ? ' — mostrando as 500 mais recentes; use os filtros' : '') + ' · Soma (sem canceladas): ' + moeda(soma);

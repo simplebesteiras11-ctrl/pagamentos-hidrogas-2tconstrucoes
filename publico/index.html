@@ -2185,6 +2185,23 @@ function dataBR(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
     if (r === 'config') return telaConfig(h[1]);
     location.hash = '#/painel';
   }
+  // Arrastar a tela (dedo) com o teclado aberto: o teclado fecha. Não vale ao arrastar dentro do próprio campo
+  // (mover o cursor, rolar o texto) nem dentro das listas de sugestões.
+  (function () {
+    var y0 = null, dentro = false;
+    document.addEventListener('touchstart', function (e) {
+      var t = e.touches && e.touches[0], a = document.activeElement;
+      y0 = t ? t.clientY : null;
+      dentro = !!(e.target && e.target.closest && (e.target === a || e.target.closest('textarea,.lista,.oplista')));
+    }, { passive: true });
+    document.addEventListener('touchmove', function (e) {
+      if (y0 === null || dentro) return;
+      var t = e.touches && e.touches[0]; if (!t || Math.abs(t.clientY - y0) < 12) return;
+      y0 = null;
+      var a = document.activeElement;
+      if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA') && a.type !== 'checkbox' && a.type !== 'radio') a.blur();
+    }, { passive: true });
+  })();
   window.addEventListener('hashchange', rota);
 
   // ================= visão geral =================
@@ -2499,6 +2516,12 @@ function dataBR(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
   var FORMA_REC = { pix: 'PIX', dep: 'Depósito' };
   var PH_CHAVE = { CPF: '000.000.000-00', CNPJ: '00.000.000/0000-00', Telefone: '(00) 00000-0000', 'E-mail': 'nome@exemplo.com', 'Aleatória': 'Cole a chave aleatória' };
   // máscara da chave PIX conforme o tipo (CPF e CNPJ com pontos e traço, telefone com DDD)
+  // teclado do celular conforme o tipo da chave PIX: só números para CPF, CNPJ e telefone
+  function tecladoChave(t) { return t === 'CPF' || t === 'CNPJ' || t === 'Telefone' ? 'numeric' : t === 'E-mail' ? 'email' : ''; }
+  function ajustaTecladoChave(el, t) {
+    if (!el) return; var m = tecladoChave(t);
+    if (m) el.setAttribute('inputmode', m); else el.removeAttribute('inputmode');
+  }
   function mascChave(v, t) {
     v = String(v || '');
     if (t === 'CPF') return mascDoc(dig(v).slice(0, 11));
@@ -2554,7 +2577,7 @@ function dataBR(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
       else if (tipo === 'cpf' || tipo === 'doc') inp = '<input' + at + ' inputmode="numeric" maxlength="18" placeholder="' + (tipo === 'cpf' ? '000.000.000-00' : '000.000.000-00 ou 00.000.000/0000-00') + '" value="' + esc(mascDoc(v)) + '">';
       else if (tipo === 'num' || tipo === 'dig') inp = '<input' + at + ' inputmode="numeric" maxlength="' + (tipo === 'dig' ? 2 : 20) + '" value="' + esc(v) + '">';
       else if (tipo.indexOf('sel:') === 0) inp = '<select' + at + '><option value="">Escolha</option>' + tipo.slice(4).split(',').map(function (o) { return '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>';
-      else if (tipo === 'chave') inp = '<input' + at + ' maxlength="140" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="' + esc(PH_CHAVE[FM.tipo_chave] || 'Escolha o tipo e digite a chave') + '" value="' + esc(mascChave(v, FM.tipo_chave)) + '">';
+      else if (tipo === 'chave') inp = '<input' + at + (tecladoChave(FM.tipo_chave) ? ' inputmode="' + tecladoChave(FM.tipo_chave) + '"' : '') + ' maxlength="140" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="' + esc(PH_CHAVE[FM.tipo_chave] || 'Escolha o tipo e digite a chave') + '" value="' + esc(mascChave(v, FM.tipo_chave)) + '">';
       else if (tipo.indexOf('op:') === 0) {
         var oc = tipo.slice(3);
         inp = '<div class="nmw"><input' + at + ' data-op="' + oc + '" autocomplete="off" maxlength="80" placeholder="Selecione" value="' + esc(v) + '"><button type="button" class="lstbtn opbtn" data-opbtn="' + oc + '" aria-label="Abrir lista de opções" tabindex="-1">' + ic('chev') + '</button><div class="lista hide oplista" role="listbox"></div></div>';
@@ -2654,7 +2677,7 @@ function dataBR(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
     f.addEventListener('change', function (e) {
       if (e.target.id === 'f_tipo_chave') {
         FM.tipo_chave = e.target.value; var ch = $('#f_chave_pix'); ch.value = mascChave(FM.chave_pix, FM.tipo_chave); FM.chave_pix = ch.value;
-        ch.placeholder = PH_CHAVE[FM.tipo_chave] || ''; docDaChave(); validarCampo('tipo_chave'); if (ch.value) validarCampo('chave_pix'); else ch.focus();
+        ch.placeholder = PH_CHAVE[FM.tipo_chave] || ''; ajustaTecladoChave(ch, FM.tipo_chave); docDaChave(); validarCampo('tipo_chave'); if (ch.value) validarCampo('chave_pix'); else ch.focus();
         miniPrevia(); salvarRasc();
       }
       var s = e.target.dataset.salvar; if (s) { if (s === 'sol') FM.salvarSol = e.target.checked; else FM.salvarFav = e.target.checked; salvarRasc(); }

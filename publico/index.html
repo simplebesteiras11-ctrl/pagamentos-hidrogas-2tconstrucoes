@@ -1951,8 +1951,8 @@ function dataBR(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
     var sb = cliente();
     return Promise.all([
       q(sb.from('opcoes').select('campo,valor,ordem,id').order('ordem').order('valor')),
-      soCriacao() ? [] : q(sb.from('solicitantes').select('*').order('nome')),   // "só criação" não vê os cadastros
-      soCriacao() ? [] : q(sb.from('favorecidos').select('*').order('nome'))
+      q(sb.from('solicitantes').select('*').order('nome')),   // "só criação" também usa os cadastros prontos (só leitura)
+      q(sb.from('favorecidos').select('*').order('nome'))
     ]).then(function (r) {
       S.op = {}; r[0].forEach(function (o) { (S.op[o.campo] = S.op[o.campo] || []).push(o); });
       S.sols = r[1]; S.favs = r[2];
@@ -2569,7 +2569,6 @@ function dataBR(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
       var at = ' class="inp" id="f_' + k + '" data-k="' + k + '"';
       if (tipo === 'date') inp = '<input type="date"' + at + ' value="' + esc(v) + '">';
       else if (tipo === 'mes') inp = '<input type="month"' + at + ' value="' + esc(v) + '">';
-      else if (tipo === 'nomesol' && soCriacao()) inp = '<input' + at + ' maxlength="120" autocomplete="name" placeholder="Digite seu nome completo" value="' + esc(v) + '">';
       else if (tipo === 'nomesol') inp = '<div class="nmw"><input' + at + ' maxlength="120" autocomplete="off" placeholder="Escolha na lista ou digite um nome" value="' + esc(v) + '"><button type="button" class="lstbtn" id="lstBtn" aria-label="Abrir lista de solicitantes" tabindex="-1">' + ic('chev') + '</button><div class="lista hide" id="bl_sol" role="listbox"></div></div>';
       else if (tipo === 'hoje') inp = '<div class="dthoje' + (v === hoje() ? '' : ' alt') + '"><div class="hojechip"><span><b>Hoje</b> · ' + esc(F.data(hoje())) + '</span><button type="button" class="btn sm ghost" data-altdata>Alterar</button></div>' +
         '<div class="hojeinp"><input type="date"' + at + ' value="' + esc(v) + '"><button type="button" class="btn sm ghost" data-hojedata>Hoje</button></div></div>';
@@ -2593,7 +2592,6 @@ function dataBR(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
     }).join('');
   }
   function buscaHtml(tipo) {
-    if (soCriacao()) return '';   // sem lista de cadastros: a pessoa digita os dados
     var sel = tipo === 'sol' ? FM.solicitante_id : FM.favorecido_id, lista = tipo === 'sol' ? S.sols : S.favs, it = lista.filter(function (x) { return x.id === sel; })[0];
     var lbl = tipo === 'sol' ? 'solicitante' : 'favorecido';
     var top = it ? '<div class="sel">' + ic(tipo === 'sol' ? 'user' : 'bank') + '<span>Usando o cadastro de <b>' + esc(it.nome) + '</b></span><span class="sp"></span><button class="btn sm ghost" type="button" data-trocar="' + tipo + '">Trocar</button></div>'
@@ -3291,7 +3289,7 @@ function telaLixeira(el) {
       (u ? '<label class="chk"><input type="checkbox" id="ua"' + (u.ativo ? ' checked' : '') + '> Acesso ativo</label>' : '') +
       '<div class="fld" data-f="us"><label for="us">' + (u ? 'Nova senha (deixe em branco para manter)' : 'Senha inicial') + '</label><input class="inp" id="us" type="text" autocomplete="off" spellcheck="false"><span class="dica">Pelo menos 8 caracteres, com letras e números. Passe para a pessoa e peça para ela trocar em Configurações.</span><span class="msg"></span></div>' +
       '</form><div class="ft">' + (u && u.id !== S.perfil.id ? '<button class="btn bad" id="uX" style="margin-right:auto">' + ic('trash') + 'Excluir usuário</button>' : '') + '<button class="btn" data-x>Cancelar</button><button class="btn pri" id="uS">' + ic('check') + 'Salvar</button></div>');
-    var DICA = { criacao: 'Só cria solicitações. Não vê histórico, cadastros, valores nem dados bancários de ninguém.', usuario: 'Financeiro: vê e usa tudo (histórico, cadastros, edição). Aprovar, marcar como paga e excluir continuam só com o administrador.', admin: 'Administrador: tudo, e também gerencia as contas, a lixeira e o backup.' };
+    var DICA = { criacao: 'Só cria solicitações e usa os cadastros prontos (solicitantes e favorecidos). Não vê histórico nem as solicitações de ninguém.', usuario: 'Financeiro: vê e usa tudo (histórico, cadastros, edição). Aprovar, marcar como paga e excluir continuam só com o administrador.', admin: 'Administrador: tudo, e também gerencia as contas, a lixeira e o backup.' };
     function dica() { $('#upDica', m).textContent = DICA[$('#up', m).value] || ''; }
     $('#up', m).addEventListener('change', dica); dica();
     function er(k, msg) { var f = $('[data-f="' + k + '"]', m); if (!f) return true; f.classList.toggle('er', !!msg); $('.msg', f).textContent = msg || ''; return !msg; }

@@ -1901,7 +1901,7 @@ function dataBR(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
   function toast(msg, er) {
     var t = document.createElement('div'); t.className = 'toast' + (er ? ' er' : '');
     t.innerHTML = ic(er ? 'x' : 'check') + '<span>' + esc(msg) + '</span>';
-    var box = $('#toasts'); while (box.children.length >= 3) box.firstChild.remove(); box.appendChild(t); setTimeout(function () { t.remove(); }, er ? 6000 : 3200);
+    var box = $('#toasts'); while (box.children.length >= 3) box.firstChild.remove(); box.appendChild(t); setTimeout(function () { t.remove(); }, er ? 14000 : 3200);
   }
   function modal(html, cls) {
     var m = document.createElement('div'); m.className = 'modal';
@@ -2849,7 +2849,11 @@ function dataBR(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
     m.setAttribute('data-emp', FM.empresa);
     $('#cfOk', m).addEventListener('click', function () {
       var b = this; carregando(b, true); m.dataset.preso = '1';
-      enviar().then(function (r) { m.dataset.preso = ''; sucesso(m, r); }).catch(function (e) { m.dataset.preso = ''; carregando(b, false); toast(erroMsg(e), true); });
+      enviar().then(function (r) { m.dataset.preso = ''; sucesso(m, r); }).catch(function (e) {
+        m.dataset.preso = ''; carregando(b, false);
+        var bruto = (e && e.message) || '';
+        toast(/permission denied|row-level security|Sem permiss/i.test(bruto) ? 'Você não tem permissão para isso. Saia e entre de novo. Se continuar, mande uma foto deste aviso: ' + bruto : erroMsg(e), true);
+      });
     });
   }
   function payload() {
@@ -2890,7 +2894,10 @@ function dataBR(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
   }
   function enviar() {
     var sb = cliente();
-    return Promise.all([salvarCadastros(), novasOpcoes()]).then(function () {
+    // Guardar no cadastro é um extra: se o banco recusar, a solicitação é criada assim mesmo e a pessoa é avisada.
+    var falhaCad = '';
+    function extra(p) { return p.catch(function (e) { falhaCad = (e && e.message) || String(e); }); }
+    return Promise.all([extra(salvarCadastros()), extra(novasOpcoes())]).then(function () {
       if (FM.modo === 'editar') {
         return q(sb.rpc('editar_drp', { drp: FM.id, dados: payload(), versao: FM.versao, solicitante_id: FM.solicitante_id || null, favorecido_id: FM.favorecido_id || null }))
           .then(function () { return carregarDrp(FM.id); });
@@ -2902,6 +2909,7 @@ function dataBR(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
       // o PDF é montado depois que a tela de "registrada" já apareceu, para não travar a finalização
       setTimeout(function () { guardarPdf(d).catch(function () { toast('A solicitação foi salva, mas o PDF não foi guardado. Tente salvar de novo.', true); }); }, 700);
       carregarBase().catch(function () {});
+      if (falhaCad) setTimeout(function () { toast('A solicitação foi criada, mas os dados não foram guardados no cadastro. Mande uma foto deste aviso: ' + falhaCad, true); }, 300);
       return d;
     });
   }

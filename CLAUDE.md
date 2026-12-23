@@ -46,3 +46,9 @@ Dizer sempre ao Léo o que foi testado e o que **não** deu para testar no Supab
 - Confirmar que "Confirm email" está desligado no Supabase (Authentication → Sign In / Providers → Email).
 - Notas e planilhas de registros além das solicitações (o Arthur quer "quem criou/editou e quando" também nelas) ainda não existem.
 - Opção "Importar backup JSON" na aba Backup ainda não foi feita.
+
+## Visão geral e menu lateral novos (dez/2026)
+- `telaPainel` lê todas as solicitações em colunas leves (`lerTudo`, páginas de 1.000) + `drp_historico`, e calcula tudo no navegador (`calculaPainel`). Filtros em `PF`, dados em `PD`. Canceladas ficam fora dos totais.
+- Todo número abre o Histórico já filtrado por `irHist(filtros, esp)`; `HF.esp` = filtro extra que aparece como etiqueta (`sits`, `pde`/`pate` = data de pagamento, `campo`+`vals`, `ids`). Regra: a quantidade do cartão tem de ser igual à do Histórico.
+- Fila: administrador aprova / marca como paga (rpc `drp_situacao`) com Desfazer. Financeiro vê sem os botões.
+- Menu: atalhos com contadores (`MN`, `menuBusca`), Nova por empresa, recolher (`localStorage sp-menu`), troca de tema. "Só criação" não vê contadores nem atalhos.

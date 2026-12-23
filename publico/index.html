@@ -1082,6 +1082,13 @@ html[data-tema=ws] .ent-pts span{color:var(--mut)}
   .modal .bd{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
   .folha-w{contain:content}
 }
+.festas{padding:30px 26px 24px;text-align:center;overflow:auto}
+.festas .fl{display:flex;justify-content:center;gap:12px;margin-bottom:18px}
+.festas .fl img{width:76px;height:76px;object-fit:contain;background:#fff;border-radius:16px;padding:8px;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.festas h2{font-size:26px;line-height:1.15;margin:0 0 12px}
+.festas p{margin:0 0 10px;line-height:1.5}
+.festas small{display:block;margin:14px 0 18px;opacity:.65}
+.festas .btn{width:100%;justify-content:center}
 </style></head><body><div id="app" aria-live="polite"></div><div id="toasts" role="status" aria-live="polite"></div><style>@media(max-width:640px){#spt{position:static!important}}.lembrar{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;color:var(--mut);cursor:pointer;user-select:none}
 .lembrar input{width:16px;height:16px;accent-color:#01AEFB;margin:0}
 @media (min-width:901px){.ent-b{place-items:start center;padding-top:34px}}
@@ -1998,7 +2005,24 @@ function dataBR(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
       return carregarBase();
     }).then(function () {
       if (!location.hash || location.hash === '#/' || location.hash === '#/entrar') location.hash = soCriacao() ? '#/nova' : '#/painel'; else rota();
+      avisoFestas();
     });
+  }
+  // Mensagem de boas festas: aparece ao entrar, uma vez por dia em cada aparelho, até 01/01/2027.
+  function avisoFestas() {
+    var agora = new Date();
+    if (agora >= new Date(2027, 0, 2)) return;
+    var k = 'sp-festas-' + S.perfil.id, hoje = agora.toDateString();
+    try { if (localStorage.getItem(k) === hoje) return; localStorage.setItem(k, hoje); } catch (e) {}
+    var n = String(S.perfil.nome || '').trim().split(/\s+/)[0] || '';
+    n = n.charAt(0).toUpperCase() + n.slice(1).toLowerCase();
+    var m = modal('<div class="festas"><div class="fl"><img src="' + LOGOS['2T'] + '" alt="2T Construções"><img src="' + LOGOS.HIDROGAS + '" alt="Hidrogás"></div>' +
+      '<h2>Boas festas' + (n ? ', ' + esc(n) : '') + '!</h2>' +
+      '<p>Que este Natal traga paz, saúde e alegria para você e sua família.</p>' +
+      '<p>Obrigado por mais um ano de trabalho juntos. Que 2027 venha com muitas conquistas!</p>' +
+      '<small>2T Construções e Serviços · Hidrogás</small>' +
+      '<button class="btn pri lg" data-x>Continuar</button></div>');
+    $('[data-x]', m).addEventListener('click', function () { m.fechar(); });
   }
   function sair() {
     var sb = cliente(); S.perfil = null; S.user = null; S.sols = []; S.favs = [];

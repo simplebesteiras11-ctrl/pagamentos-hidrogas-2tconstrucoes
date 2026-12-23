@@ -1089,46 +1089,6 @@ html[data-tema=ws] .ent-pts span{color:var(--mut)}
 .festas p{margin:0 0 10px;line-height:1.5}
 .festas small{display:block;margin:14px 0 18px;opacity:.65}
 .festas .btn{width:100%;justify-content:center}
-/* capa de fim de ano (imagens na pasta festas/) */
-@font-face{font-family:"Festas";src:url(festas/vibes.woff2) format("woff2");font-display:swap}
-.ent.festa .ent-a{color:#fff;justify-content:flex-start;gap:0;overflow:hidden;min-height:100vh}
-.ent.festa .ent-a:before,.ent.festa .ent-luz,.ent.festa .ent-txt,.ent.festa .ent-docs,.ent.festa .ent-pts{display:none!important}
-.ent.natal .ent-a{background:linear-gradient(180deg,#071A2C,#2B3350 58%,#C9C2C4 72%,#D8CFC8)}
-.ent.anonovo .ent-a{background:linear-gradient(180deg,#060A24,#22206A 40%,#5B2A66 56%,#101433 70%)}
-.ent .ent-a>.f-foto,.ent .ent-a>.f-somb,.ent .ent-a>.f-anima{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.f-foto{background:url(festas/natal-pc.webp) 62% 100%/cover no-repeat}
-.ent.anonovo .f-foto{background-image:url(festas/ano-pc.webp);background-position:50% 100%}
-.f-somb{background:linear-gradient(90deg,rgba(4,12,24,.72),rgba(4,12,24,.35) 42%,transparent 62%)}
-.ent .ent-a>.f-guir{position:absolute;left:0;right:0;top:-26px;height:150px;background:url(festas/guirlanda.webp) 50% 0/auto 150px repeat-x;pointer-events:none;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45))}
-.ent .ent-a>.f-sino{position:absolute;right:5%;top:62px;width:clamp(120px,12vw,176px);height:auto;transform-origin:50% 4%;animation:badala 3.4s ease-in-out infinite alternate;pointer-events:none}
-@keyframes badala{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
-.ent.festa .ent-a .marca{color:#fff;position:relative;z-index:3;text-shadow:0 2px 10px rgba(0,0,0,.5)}
-.ent.natal .ent-a .marca{margin-top:104px}
-.ent .ent-a>.f-tit{position:relative;z-index:3;display:grid;justify-items:start;gap:12px}
-.ent.natal .f-tit{margin-top:clamp(20px,7vh,84px);max-width:46%}
-.ent.anonovo .f-tit{justify-items:center;text-align:center;width:100%;margin-top:clamp(18px,6vh,70px)}
-.f-tit b{font-family:"Festas",Georgia,serif;font-weight:400;letter-spacing:0;line-height:.9;font-size:clamp(76px,8.6vw,150px);padding:.3em .14em .12em .04em;margin:-.22em 0 -.04em -.04em;background:linear-gradient(175deg,#FFFDF2 12%,#FFE3A0 46%,#E9AE4C 88%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 14px rgba(0,0,0,.6))}
-.ent.anonovo .f-tit b{font-size:clamp(58px,7vw,118px)}
-.f-tit p{margin:0;font-size:clamp(16px,1.35vw,20px);line-height:1.45;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.75);text-wrap:balance}
-.f-tit small{font-size:14px;color:rgba(255,255,255,.88);text-shadow:0 1px 8px rgba(0,0,0,.75)}
-@media (max-width:900px){
-  .ent.festa .ent-a{padding:0 18px;height:300px;min-height:0}
-  .f-foto{background-image:url(festas/natal-cel.webp)}
-  .ent.anonovo .f-foto{background-image:url(festas/ano-cel.webp)}
-  .ent .ent-a>.f-guir{top:-16px;height:82px;background-size:auto 82px}
-  .ent .ent-a>.f-sino{width:56px;top:36px;right:2%}
-  .ent.natal .ent-a .marca{margin-top:60px}.ent.anonovo .ent-a .marca{margin-top:16px}
-  .ent.natal .f-tit{margin-top:10px;max-width:50%;gap:4px}
-  .ent.anonovo .f-tit{margin-top:4px;gap:0}
-  .f-tit b{font-size:62px}.ent.anonovo .f-tit b{font-size:50px}
-  .f-tit p{font-size:13px;line-height:1.35}
-  .f-tit small{display:none}
-  .ent.festa .login .sub{display:none}
-  .ent.festa .login{padding-top:18px}
-  .ent.festa .ent-b{padding-top:14px}
-}
-@media (min-width:600px) and (max-width:900px){.ent.festa .ent-a{height:70vw}.f-tit b{font-size:96px}.ent.anonovo .f-tit b{font-size:84px}.f-tit p{font-size:18px}.ent .ent-a>.f-sino{width:96px}}
-@media (prefers-reduced-motion:reduce){.ent .ent-a>.f-sino{animation:none}}
 
 /* ================= Visão geral ================= */
 .pn{display:grid;gap:16px;--tn:tabular-nums lining-nums}
@@ -1312,6 +1272,66 @@ html[data-tema=ws] .m-sub button{border-radius:999px}html[data-tema=ws] .m-nova 
   .rec .eu{flex-direction:column;padding:6px 0}.rec .side .eu button+button{margin:0}
 }
 @media (max-width:1000px){.side{overflow:hidden;width:min(86vw,320px);padding-top:max(20px,calc(env(safe-area-inset-top) + 10px))}.nav a{min-height:48px;font-size:16px}.m-sub button{min-height:44px;font-size:15.5px}.side .marca .fecha{width:40px;height:40px;border-radius:12px}}
+
+/* capa de fim de ano: a cena ocupa a tela inteira e o login fica em vidro por cima (imagens na pasta festas/) */
+@font-face{font-family:"Festas";src:url(festas/vibes.woff2) format("woff2");font-display:swap}
+.ent.festa{position:relative;isolation:isolate;overflow:hidden;min-height:100vh;min-height:100svh;grid-template-columns:minmax(0,1.5fr) minmax(400px,1fr)}
+.ent.natal{background:#0D2138}.ent.anonovo{background:#060A24}
+.ent.festa .ent-a,.ent.festa .ent-b{background:none!important;border:0!important;position:relative;z-index:2}
+.ent.festa .ent-a{color:#fff;justify-content:flex-start;gap:0;overflow:visible;min-height:100vh;min-height:100svh}
+.ent.festa .ent-a:before,.ent.festa .ent-luz,.ent.festa .ent-txt,.ent.festa .ent-docs,.ent.festa .ent-pts{display:none!important}
+.ent>.f-foto,.ent>.f-somb,.ent>.f-anima{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.f-foto{background:url(festas/natal-pc2.webp) 42% 100%/cover no-repeat}
+.ent.anonovo .f-foto{background-image:url(festas/ano-pc2.webp)}
+.f-somb{background:linear-gradient(90deg,rgba(4,12,24,.6),rgba(4,12,24,.25) 30%,transparent 46%,transparent 58%,rgba(4,12,24,.45))}
+.ent>.f-guir{position:absolute;z-index:1;left:0;right:0;top:-10px;height:150px;background:url(festas/guirlanda.webp) 50% 0/auto 150px repeat-x;pointer-events:none;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45))}
+.ent>.f-sino{position:absolute;z-index:1;left:58%;top:74px;width:clamp(110px,10vw,160px);height:auto;transform-origin:50% 4%;animation:badala 3.4s ease-in-out infinite alternate;pointer-events:none}
+@keyframes badala{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+.ent.festa .ent-a .marca{color:#fff!important;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+.ent.natal .ent-a .marca{margin-top:120px}
+.f-tit{display:grid;justify-items:start;gap:12px}
+.ent.natal .f-tit{margin-top:clamp(16px,6vh,70px);max-width:56%}
+.ent.anonovo .f-tit{justify-items:center;text-align:center;width:100%;margin-top:clamp(14px,5vh,60px)}
+.f-tit b{font-family:"Festas",Georgia,serif;font-weight:400;letter-spacing:0;line-height:.9;font-size:clamp(76px,8.2vw,146px);padding:.3em .14em .12em .04em;margin:-.22em 0 -.04em -.04em;background:linear-gradient(175deg,#FFFDF2 12%,#FFE3A0 46%,#E9AE4C 88%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 14px rgba(0,0,0,.6))}
+.ent.anonovo .f-tit b{font-size:clamp(58px,6.6vw,112px)}
+.f-tit p{margin:0;font-size:clamp(16px,1.35vw,20px);line-height:1.45;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.75);text-wrap:balance}
+.f-tit small{font-size:14px;color:rgba(255,255,255,.9);text-shadow:0 1px 8px rgba(0,0,0,.75)}
+/* login em vidro escuro, igual nos dois temas */
+.ent.festa .ent-b{display:grid;place-items:center;padding:32px clamp(20px,3.4vw,56px)!important}
+html .ent.festa .ent-b .login{position:static;align-self:center!important;justify-self:end;height:auto;min-height:0!important;max-height:none;overflow:visible;display:block;width:100%;max-width:460px!important;padding:34px 32px 26px!important;color:#fff;
+  background:linear-gradient(180deg,rgba(16,34,58,.80),rgba(8,18,36,.86));border:1px solid rgba(255,255,255,.16)!important;border-radius:28px!important;box-shadow:0 1px 0 rgba(255,255,255,.16) inset,0 30px 70px rgba(2,8,20,.5)!important}
+html .ent.anonovo .ent-b .login{background:linear-gradient(180deg,rgba(24,20,66,.80),rgba(8,9,34,.88))}
+html .ent.festa .login h2{color:#fff;font-size:32px}
+html .ent.festa .login .sub,html .ent.festa .login .foot,html .ent.festa .login .lembrar{color:#C3CDDC}
+html .ent.festa .login label{color:#DCE4EF}
+html .ent.festa .login .inp{background:rgba(3,10,22,.55);border:1px solid rgba(255,255,255,.2);color:#fff;color-scheme:dark;box-shadow:none}
+html .ent.festa .login .inp:focus{border-color:#F3C76B;box-shadow:0 0 0 3px rgba(243,199,107,.25);outline:0}
+html .ent.festa .login .inp:-webkit-autofill{-webkit-text-fill-color:#fff;box-shadow:0 0 0 60px #0B1A30 inset;caret-color:#fff}
+html .ent.festa .login button:not(.btn){color:#C3CDDC}
+html .ent.festa .login .lembrar input{accent-color:#F3C76B}
+html .ent.festa .login .btn.pri{background:linear-gradient(180deg,#FBE3A6,#E9B65A);color:#2A1A04;border:0;box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 12px 28px rgba(233,174,76,.28)}
+html .ent.festa .login .btn.pri:hover{background:linear-gradient(180deg,#FFEBB8,#F0C068)}html .ent.festa .login .btn.pri svg{color:inherit}
+@media (max-width:900px){
+  .ent.festa .ent-a{padding:0 18px;height:max(286px,72vw);min-height:0}
+  .f-foto{background-image:url(festas/natal-cel2.webp);background-position:50% 0}
+  .ent.anonovo .f-foto{background-image:url(festas/ano-cel2.webp)}
+  .f-somb{background:linear-gradient(90deg,rgba(4,12,24,.55),transparent 58%);-webkit-mask-image:linear-gradient(#000 38vw,transparent 78vw);mask-image:linear-gradient(#000 38vw,transparent 78vw)}
+  .ent>.f-guir{top:-6px;height:82px;background-size:auto 82px}
+  .ent>.f-sino{left:auto;width:56px;top:46px;right:2%}
+  .ent.natal .ent-a .marca{margin-top:68px}.ent.anonovo .ent-a .marca{margin-top:16px}
+  .ent.natal .f-tit{margin-top:8px;max-width:50%;gap:4px}
+  .ent.anonovo .f-tit{margin-top:4px;gap:0}
+  .f-tit b{font-size:60px}.ent.anonovo .f-tit b{font-size:50px}
+  .f-tit p{font-size:13px;line-height:1.35}
+  .f-tit small,.ent.festa .login .sub{display:none}
+  .ent.festa .ent-b{padding:0 14px 28px!important;place-items:start center}
+  html .ent.festa .ent-b .login{justify-self:center;align-self:start!important;padding:20px 20px 16px!important;border-radius:26px!important}
+  html .ent.festa .login h2{font-size:26px;margin-bottom:4px}
+}
+@media (min-width:600px) and (max-width:900px){.f-tit b{font-size:96px}.ent.anonovo .f-tit b{font-size:84px}.f-tit p{font-size:18px}.ent>.f-sino{width:96px}.ent>.f-guir{height:110px;background-size:auto 110px}.ent.natal .ent-a .marca{margin-top:100px}}
+@media (max-width:350px){.ent.festa .ent-a .marca span{font-size:13px}}
+@media (max-width:900px) and (max-height:480px) and (orientation:landscape){.ent.festa .ent-a{height:auto;padding-bottom:14px}.ent.natal .ent-a .marca{margin-top:84px}.ent.festa .f-tit{display:none}}
+@media (prefers-reduced-motion:reduce){.ent>.f-sino{animation:none}}
 </style></head><body><div id="app" aria-live="polite"></div><div id="toasts" role="status" aria-live="polite"></div><style>@media(max-width:640px){#spt{position:static!important}}.lembrar{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;color:var(--mut);cursor:pointer;user-select:none}
 .lembrar input{width:16px;height:16px;accent-color:#01AEFB;margin:0}
 @media (min-width:901px){.ent-b{place-items:start center;padding-top:34px}}
@@ -2262,20 +2282,20 @@ function dataBR(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
     if (a >= new Date(2027, 0, 2) || a < new Date(2026, 11, 1)) return '';
     return a < new Date(2026, 11, 26) ? 'natal' : 'anonovo';
   }
-  var LUZES = [[[0.755,0.77],[0.55,0.413],[0.458,0.684],[0.687,0.694],[0.584,0.332],[0.645,0.453],[0.549,0.516],[0.768,0.646],[0.772,0.727],[0.726,0.561],[0.544,0.57],[0.438,0.761],[0.753,0.504],[0.653,0.305],[0.721,0.609],[0.487,0.649],[0.497,0.611],[0.767,0.603],[0.485,0.612],[0.445,0.723],[0.516,0.692],[0.631,0.395],[0.511,0.527],[0.573,0.615],[0.569,0.469],[0.468,0.652],[0.494,0.566],[0.709,0.452],[0.568,0.779],[0.557,0.654],[0.56,0.413],[0.602,0.329],[0.587,0.466],[0.624,0.736],[0.544,0.696],[0.637,0.307],[0.771,0.554],[0.731,0.734],[0.725,0.458],[0.631,0.312],[0.605,0.406],[0.826,0.711],[0.765,0.686],[0.625,0.457],[0.797,0.641],[0.709,0.555],[0.633,0.198]],[[0.801,0.618],[0.71,0.487],[0.643,0.508],[0.851,0.873],[0.833,0.67],[0.533,0.914],[0.782,0.552],[0.563,0.874],[0.765,0.489],[0.727,0.628],[0.598,0.64],[0.866,0.772],[0.637,0.626],[0.687,0.499],[0.67,0.683],[0.611,0.832],[0.693,0.629],[0.607,0.64],[0.665,0.935],[0.753,0.883],[0.742,0.736],[0.843,0.825],[0.65,0.787],[0.664,0.628],[0.663,0.501],[0.773,0.835],[0.623,0.575],[0.685,0.399],[0.707,0.393],[0.876,0.863],[0.616,0.743],[0.588,0.738],[0.572,0.827],[0.88,0.815],[0.816,0.623],[0.84,0.728],[0.56,0.785],[0.839,0.671],[0.815,0.882],[0.868,0.924],[0.725,0.554],[0.598,0.683],[0.87,0.814],[0.803,0.79],[0.75,0.491],[0.603,0.922],[0.704,0.263]]];
+  var LUZES = [[[0.364,0.565],[0.497,0.459],[0.359,0.566],[0.46,0.694],[0.52,0.506],[0.382,0.57],[0.409,0.408],[0.399,0.413],[0.557,0.71],[0.425,0.329],[0.376,0.696],[0.321,0.761],[0.352,0.612],[0.493,0.692],[0.515,0.504],[0.328,0.723],[0.426,0.608],[0.565,0.747],[0.443,0.655],[0.449,0.558],[0.386,0.778],[0.373,0.527],[0.396,0.615],[0.356,0.611],[0.441,0.517],[0.461,0.295],[0.547,0.676],[0.343,0.687],[0.456,0.305],[0.343,0.651],[0.335,0.727],[0.446,0.774],[0.42,0.736],[0.347,0.733],[0.519,0.553],[0.524,0.769],[0.325,0.765],[0.508,0.512],[0.477,0.397],[0.445,0.609],[0.395,0.413],[0.511,0.686],[0.432,0.457],[0.536,0.718],[0.468,0.46],[0.402,0.518],[0.448,0.198]],[[0.552,0.279],[0.75,0.166],[0.65,0.267],[0.616,0.252],[0.876,0.292],[0.843,0.264],[0.572,0.28],[0.539,0.294],[0.664,0.213],[0.753,0.299],[0.582,0.232],[0.663,0.251],[0.801,0.209],[0.611,0.282],[0.839,0.227],[0.838,0.313],[0.743,0.229],[0.773,0.283],[0.761,0.315],[0.598,0.217],[0.685,0.135],[0.88,0.276],[0.607,0.216],[0.533,0.309],[0.819,0.282],[0.663,0.17],[0.8,0.248],[0.868,0.313],[0.743,0.267],[0.725,0.188],[0.816,0.211],[0.803,0.267],[0.843,0.279],[0.727,0.212],[0.638,0.283],[0.623,0.195],[0.56,0.266],[0.71,0.165],[0.671,0.193],[0.861,0.262],[0.637,0.212],[0.654,0.194],[0.889,0.31],[0.715,0.23],[0.712,0.131],[0.683,0.317],[0.704,0.089]]];
   function animaCapa(cv, tipo, cel) {
-    var c = cv.getContext('2d'), W = 0, H = 0, T0 = performance.now(), IW = cel ? 960 : 1300, IH = cel ? 704 : 1200, px = tipo === 'natal' ? .62 : .5;
+    var c = cv.getContext('2d'), W = 0, H = 0, T0 = performance.now(), IW = cel ? 780 : 1760, IH = cel ? 1690 : 990, px = cel ? .5 : .42, Z = 0;   // Z = altura da parte de cima da cena (céu e chão)
     var parado = window.matchMedia('(prefers-reduced-motion:reduce)').matches, esc = cel ? 1.5 : 1;
-    function mede() { W = cv.clientWidth; H = cv.clientHeight; cv.width = W * esc; cv.height = H * esc; }
+    function mede() { W = cv.clientWidth; H = cv.clientHeight; Z = cel ? Math.max(W / IW, H / IH) * IW * 704 / 960 : H; cv.width = W * esc; cv.height = H * esc; }
     function brilho(cor) { var b = document.createElement('canvas'); b.width = b.height = 64; var x = b.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); cor.forEach(function (p) { g.addColorStop(p[0], p[1]); }); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return b; }
     // --- Natal: neve em 3 profundidades e luzes da árvore piscando no lugar certo da imagem
     var floco = brilho([[0, 'rgba(255,255,255,.95)'], [.35, 'rgba(255,255,255,.6)'], [1, 'rgba(255,255,255,0)']]), luz = brilho([[0, 'rgba(255,236,190,1)'], [.18, 'rgba(255,196,96,.75)'], [.5, 'rgba(255,150,50,.2)'], [1, 'rgba(255,140,40,0)']]);
     var flocos = []; if (tipo === 'natal') for (var i = 0; i < (cel ? 46 : 95); i++) { var z = Math.pow(Math.random(), 2.2); flocos.push({ x: Math.random(), y: Math.random(), r: 1.6 + z * (cel ? 5 : 8), v: .035 + z * .075, o: Math.random() * 6.3, a: .8 - z * .45 }); }
     function natal(t) {
-      var e = Math.max(W / IW, H / IH), dx = (W - IW * e) * px, dy = H - IH * e, P = LUZES[cel ? 1 : 0];
+      var e = Math.max(W / IW, H / IH), dx = (W - IW * e) * px, dy = cel ? 0 : H - IH * e, P = LUZES[cel ? 1 : 0];
       c.globalCompositeOperation = 'lighter';
       P.forEach(function (p, i) {
-        var est = i === P.length - 1, a = est ? .5 + .16 * Math.sin(t * 1.3) : Math.pow(.5 + .5 * Math.sin(t * (1.1 + i % 5 * .28) + i * 2.4), 3), r = est ? IH * e * .105 : IH * e * .017;
+        var est = i === P.length - 1, a = est ? .5 + .16 * Math.sin(t * 1.3) : Math.pow(.5 + .5 * Math.sin(t * (1.1 + i % 5 * .28) + i * 2.4), 3), r = (cel ? IW * .733 : IH) * e * (est ? .105 : .017);
         c.globalAlpha = a; c.drawImage(luz, dx + p[0] * IW * e - r, dy + p[1] * IH * e - r, r * 2, r * 2);
       });
       c.globalCompositeOperation = 'source-over';
@@ -2286,19 +2306,19 @@ function dataBR(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
     function novo(t, x, y) {
       var tipoF = n % 4, q = (cel ? 52 : 130) * (tipoF === 3 ? .7 : 1), d = [];   // 3 = salgueiro dourado, que cai devagar
       for (var i = 0; i < q; i++) { var u = 1 - 2 * (i + .5) / q, a = i * 2.39996, s = Math.sqrt(1 - u * u), k = .9 + Math.random() * .16; d.push([s * Math.cos(a) * k, u * k, Math.random()]); }
-      fogos.push({ t: t, x: x == null ? .1 + Math.random() * .8 : x, y: y == null ? .1 + Math.random() * .24 : y, d: d, s: tipoF === 3, R: Math.min(W, H) * (cel ? .30 : .235) * (.75 + Math.random() * .45), cor: tipoF === 3 ? cores[0] : cores[n % cores.length], c2: n % 3 === 1 ? cores[(n + 3) % cores.length] : null, sobe: .95, dur: tipoF === 3 ? 3.1 : 2.2 }); n++;
+      fogos.push({ t: t, x: x == null ? .1 + Math.random() * .8 : x, y: y == null ? .1 + Math.random() * .24 : y, d: d, s: tipoF === 3, R: Math.min(W, Z) * (cel ? .30 : .235) * (.75 + Math.random() * .45), cor: tipoF === 3 ? cores[0] : cores[n % cores.length], c2: n % 3 === 1 ? cores[(n + 3) % cores.length] : null, sobe: .95, dur: tipoF === 3 ? 3.1 : 2.2 }); n++;
     }
     function ano(t) {
       if (t > prox) { prox = t + .55 + Math.random() * .75; novo(t); if (Math.random() < .3) novo(t + .25); }
       c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
       fogos = fogos.filter(function (f) { return t - f.t < f.sobe + f.dur; });
       fogos.forEach(function (f) {
-        var X = f.x * W, Y = f.y * H, u = t - f.t, j; if (u < 0) return;
+        var X = f.x * W, Y = f.y * Z, u = t - f.t, j; if (u < 0) return;
         if (u < f.sobe) {
-          for (j = 0; j < 9; j++) { var k = Math.max(0, u - j * .022) / f.sobe, s = 1 - Math.pow(1 - k, 2.2); c.globalAlpha = (1 - j / 9) * .65 * (1 - k * .5); var r0 = 4.2 - j * .32; c.drawImage(clarao, X + Math.sin(k * 5) * 5 - r0, H * .66 + (Y - H * .66) * s - r0, r0 * 2, r0 * 2); }
+          for (j = 0; j < 9; j++) { var k = Math.max(0, u - j * .022) / f.sobe, s = 1 - Math.pow(1 - k, 2.2); c.globalAlpha = (1 - j / 9) * .65 * (1 - k * .5); var r0 = 4.2 - j * .32; c.drawImage(clarao, X + Math.sin(k * 5) * 5 - r0, Z * .66 + (Y - Z * .66) * s - r0, r0 * 2, r0 * 2); }
           return;
         }
-        u -= f.sobe; var vida = u / f.dur, K = f.s ? 1.7 : 2.6, G = H * (f.s ? .075 : .05);
+        u -= f.sobe; var vida = u / f.dur, K = f.s ? 1.7 : 2.6, G = Z * (f.s ? .075 : .05);
         if (u < .28) { var g = f.R * .75; c.globalAlpha = (1 - u / .28) * .7; c.drawImage(clarao, X - g, Y - g, g * 2, g * 2); }
         var a0 = vida < .45 ? 1 : Math.pow(1 - (vida - .45) / .55, 1.6), seg = f.s ? 9 : 6, passo = f.s ? .06 : .042;
         for (var grupo = 0; grupo < 2; grupo++) for (j = 0; j < seg; j++) {
@@ -2311,7 +2331,7 @@ function dataBR(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
         }
       });
       // reflexo dos fogos na água
-      c.globalCompositeOperation = 'lighter'; c.globalAlpha = .2; c.save(); var hz = H * .67; c.beginPath(); c.rect(0, hz, W, H - hz); c.clip(); c.translate(0, hz); c.scale(1, -.5);
+      c.globalCompositeOperation = 'lighter'; c.globalAlpha = .2; c.save(); var hz = Z * .67; c.beginPath(); c.rect(0, hz, W, Z * 1.02 - hz); c.clip(); c.translate(0, hz); c.scale(1, -.5);
       c.drawImage(cv, 0, 0, W * esc, hz * esc, 0, -hz, W, hz); c.restore();
     }
     var meio = false;
@@ -2328,15 +2348,22 @@ function dataBR(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
     mede(); if (tipo !== 'natal') { novo(-.7, .22, .2); novo(-.35, .78, .15); novo(.1, .5, .3); prox = .5; }
     quadro();
   }
+  // a faixa da hora/bateria e o fundo da página acompanham o céu da cena; ao entrar, voltam para a cor do tema
+  function corDaBarra(cor) {
+    document.documentElement.style.backgroundColor = cor;
+    var v = $('meta[name=theme-color]'), m = document.createElement('meta'); m.name = 'theme-color'; m.content = cor;
+    if (v && v.parentNode) v.parentNode.replaceChild(m, v); else document.head.appendChild(m);
+  }
   function enfeitaCapa() {
     var f = festa(), ent = $('.ent'); if (!f || !ent) return;
     ent.classList.add('festa', f);
+    corDaBarra(f === 'natal' ? '#04192B' : '#0B0E35');
     var a = $('.ent-a', ent), cel = window.matchMedia('(max-width:900px)').matches;
-    a.insertAdjacentHTML('afterbegin', '<div class="f-foto" aria-hidden="true"></div>' + (f === 'natal' ? '<div class="f-somb" aria-hidden="true"></div>' : '') + '<canvas class="f-anima" aria-hidden="true"></canvas>' +
+    ent.insertAdjacentHTML('afterbegin', '<div class="f-foto" aria-hidden="true"></div>' + (f === 'natal' ? '<div class="f-somb" aria-hidden="true"></div>' : '') + '<canvas class="f-anima" aria-hidden="true"></canvas>' +
       (f === 'natal' ? '<div class="f-guir" aria-hidden="true"></div><img class="f-sino" src="festas/sinos.webp" alt="">' : ''));
     a.insertAdjacentHTML('beforeend', '<div class="f-tit">' + (f === 'natal' ? '<b>Feliz<br>Natal!</b><p>Paz, saúde e união para você e sua família.</p>' : '<b>Feliz Ano Novo!</b><p>Saúde, paz e muitas conquistas em 2027.</p>') + '<small>2T Construções e Serviços · Hidrogás</small></div>');
     var cta = $('.ent-cta', a); if (cta) $('.f-tit', a).appendChild(cta);
-    animaCapa($('.f-anima', a), f, cel);
+    animaCapa($('.f-anima', ent), f, cel);
   }
   function telaEntrada(login) {
     document.title = 'Solicitação de Pagamentos';
@@ -2419,6 +2446,7 @@ function dataBR(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
   }
   function moldura(id, titulo, crumb, extra) {
     document.title = titulo + ' · Solicitação de Pagamentos';
+    if ($('.ent.festa')) temaAplica(document.documentElement.getAttribute('data-tema'));
     var so = soCriacao(), n1 = S.perfil.nome.split(' ')[0], ativos = function (l) { return l.filter(function (x) { return x.ativo !== false; }).length; };
     var nav = MENU.filter(function (m) { return !so || m[0] === 'rascunhos' || m[0] === 'config'; }).map(function (m) {
       if (m[0] === '-') return '<div class="grp">' + esc(m[1]) + '</div>';
